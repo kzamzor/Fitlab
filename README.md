@@ -6,11 +6,11 @@ FIT LAB — Advanced Character Customization
 
 ## Fit Lab 1.1.0 RC3.1
 
-**[Download the full installer](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC3.1-Installer.zip)** for new installs and upgrades from previous versions.
+**[Download the full installer](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Installer.zip)** for new installs and upgrades from previous versions.
 
 Close the game, extract the entire ZIP and run **Install Fit Lab.bat**. Choose the same game folder as before. Setup backs up replaced files and keeps profiles and custom settings.
 
-Already on RC3? You can also use the [smaller RC3 to RC3.1 patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC3.1-Patch.zip).
+Already on RC3? You can also use the [smaller RC3 to RC3.1 patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Patch.zip).
 
 Extract the patch and run **Update Fit Lab.bat**. Choose a detected installation, browse with **B**, or paste a game or scripts folder with **P**. Confirm with **Y**. Only the RC3 menu script is backed up and replaced.
 
