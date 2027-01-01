@@ -17,7 +17,8 @@ local builds={
 }
 local busts={{"Default",0,0,0},{"Subtle",8,0,4},{"Rounded",18,6,8},{"Full",28,6,4},{"Extra full",40,8,6},{"Reduced",-16,0,0},{"Lifted",10,2,26},{"Relaxed",12,-8,-12},
 {"Petite lift",-12,2,14},{"Soft natural",14,-4,-4},{"Wide set",22,-20,2},{"Close set",20,22,6},
-{"High round",26,10,20},{"Full relaxed",34,-8,-10},{"Full lift",38,12,18},{"Max volume",50,6,2},{"Extreme fullness",50,14,18}}
+{"High round",26,10,20},{"Full relaxed",34,-8,-10},{"Full lift",38,12,18},{"High volume",50,6,2},{"Extreme fullness",50,14,18}}
+for _,e in ipairs({{"Low profile",-80,0,0},{"Compact",-48,-6,6},{"Wide silhouette",34,-74,-8},{"Close contour",48,76,14},{"Sculpted",68,22,18},{"Ultra volume",92,12,8}}) do busts[#busts+1]=e end
 local actor=1
 local profiles={{rows=rows,builds=builds,busts=busts},{
 rows={"Glutes","Hips","Thighs","Calves","Torso and arm bulk","Torso fullness","Waist and ab taper","Waist","Abdomen","Back width","Upper arms","Forearms"},
@@ -39,20 +40,20 @@ busts={{"Default",0,0,0},{"Lean",6,-14,10},{"Toned",12,-8,16},{"Defined",20,-14,
 }}
 for id,q in ipairs(profiles) do
 local additions={
- {"Very Slim",-20,-15,-24,-18,-12,-18,-6,-18,-20,-12,-16,-12},
- {"Soft Heavy",16,20,20,12,10,18,-6,20,26,12,10,8},
- {"Ultra Heavy",28,34,32,25,22,32,-10,32,40,25,18,14},
- {"Broad & Bulky",20,16,34,26,26,0,10,6,0,28,20,18},
- {"Extreme Skinny",-28,-22,-32,-25,-22,-12,0,-25,-28,-18,-18,-15},
- {"Extreme Heavy",36,40,42,30,26,18,0,42,48,30,20,18}
+{"Very Slim",-20,-15,-24,-18,-12,-18,-6,-18,-20,-12,-16,-12},
+{"Soft Heavy",16,20,20,12,10,18,-6,20,26,12,10,8},
+{"Ultra Heavy",28,34,32,25,22,32,-10,32,40,25,18,14},
+{"Broad & Bulky",20,16,34,26,26,0,10,6,0,28,20,18},
+{"Extreme Skinny",-28,-22,-32,-25,-22,-12,0,-25,-28,-18,-18,-15},
+{"Extreme Heavy",36,40,42,30,26,18,0,42,48,30,20,18}
 }
 for _,entry in ipairs(additions) do q.builds[#q.builds+1]=entry end
 if id==1 then
- q.busts[#q.busts+1]={"Minimal Volume",-28,0,0}
- q.busts[#q.busts+1]={"Full & Wide",42,-14,2}
+q.busts[#q.busts+1]={"Minimal Volume",-28,0,0}
+q.busts[#q.busts+1]={"Full & Wide",42,-14,2}
 else
- q.busts[#q.busts+1]={"Slim Torso",-24,-20,0}
- q.busts[#q.busts+1]={"Heavy Torso",22,38,-8}
+q.busts[#q.busts+1]={"Slim Torso",-24,-20,0}
+q.busts[#q.busts+1]={"Heavy Torso",22,38,-8}
 end
 end
 local show,original,gamepad,ps=false,false,false,false
@@ -64,19 +65,19 @@ local stamps,values={},{}
 local pad=name=="pad_is_down" or name=="pad_just_pressed"
 local analog=name=="pad_axis"
 return function(k)
- if stamps[k]~=controls.frame then
-  values[k]=vise.input[name](k)
-  stamps[k]=controls.frame
-  if show and values[k] then
-  if analog then
-   if math.abs(values[k])>.38 and math.abs(values[k]-(controls.axes[k] or 0))>.08 then controls.motionFrame=controls.frame end
-   controls.axes[k]=values[k]
-  elseif pad then controls.padFrame=controls.frame
-   if name=="pad_just_pressed" then controls.edge=k end
-  elseif k~=16 and k~=17 then controls.keyFrame=controls.frame end
-  end
- end
- return values[k]
+if stamps[k]~=controls.frame then
+values[k]=vise.input[name](k)
+stamps[k]=controls.frame
+if show and values[k] then
+if analog then
+if math.abs(values[k])>.38 and math.abs(values[k]-(controls.axes[k] or 0))>.08 then controls.motionFrame=controls.frame end
+controls.axes[k]=values[k]
+elseif pad then controls.padFrame=controls.frame
+if name=="pad_just_pressed" then controls.edge=k end
+elseif k~=16 and k~=17 then controls.keyFrame=controls.frame end
+end
+end
+return values[k]
 end
 end
 controls.held=controls.reader("pad_is_down")
@@ -98,8 +99,13 @@ if value>=maximum and delta>0 then return minimum end
 if value<=minimum and delta<0 then return maximum end
 return math.max(minimum,math.min(maximum,value+delta))
 end
-local function capFor(i)
-if i==11 or i==12 then return 20 end
+local function capFor(i,id)
+if i==11 or i==12 then return 32 end
+if i==3 or i==4 or i==2 or i==9 then return 64 end
+if (id or actor)==1 then
+if i==5 or i==6 then return 100 end
+if i==7 then return 70 end
+end
 return 50
 end
 local store={saved={},pending={},timer=0}
@@ -122,17 +128,17 @@ if raw then ok,s=true,raw end
 if not ok or type(s)~="string" or #s>150 or not s:match("^v2,") then return end
 local fields={}
 for part in s:sub(4):gmatch("[^,]+") do
- if not part:match("^%-?%d+$") then return end
- fields[#fields+1]=tonumber(part)
+if not part:match("^%-?%d+$") then return end
+fields[#fields+1]=tonumber(part)
 end
 if #fields~=#q.rows+3 then return end
 local b,c,e=fields[1],fields[2],fields[3]
 if not q.builds[b] or (c~=0 and not q.busts[c]) or e>1 or e<0 then return end
 local values={}
 for i=1,#q.rows do
- local n=fields[i+3]
- if math.abs(n)>capFor(i) or (i>20 and n<0) then return end
- values[i]=n
+local n=fields[i+3]
+if math.abs(n)>capFor(i,id) or (i>20 and n<0) then return end
+values[i]=n
 end
 if not raw then store.saved["profile"..id]=s end
 q.v,q.build,q.chest,q.edited=values,b,c,e==1
@@ -160,13 +166,17 @@ controls.orders[list]={ids,rank}
 end
 function controls.cycle(list,index,d)
 local o=controls.orders[list]
-return o[1][(o[2][index]-1+d)%#list+1]
+return o[1][(o[2][index]-1+d)%#o[1]+1]
 end
 function controls.rank(list,index) return controls.orders[list][2][index] end
-controls.order(profiles[1].builds,{18,14,2,1,3,4,11,6,9,10,5,8,13,12,17,7,15,16,19})
-controls.order(profiles[2].builds,{18,14,2,3,1,4,5,6,7,11,8,17,13,9,10,12,15,16,19})
-controls.order(profiles[1].busts,{18,6,9,1,2,7,8,10,3,12,11,13,4,14,15,5,19,16,17})
-controls.order(profiles[2].busts,{9,1,2,3,4,5,7,6,8,10})
+for id,set in ipairs({
+{{"BBL",34,26,18,6,6,2,0,-12,-4,0,0,0},{"Slim Pear",16,18,12,4,-18,-4,2,-10,-6,-6,-4,-4},{"Athletic Curves",20,12,24,16,8,0,4,-6,-6,6,6,4},{"Hourglass",18,16,12,4,32,12,4,-16,-6,2,2,0},{"Full Figure",16,16,18,10,24,4,-6,8,10,2,6,4}},
+{{"Distance Runner",-4,-4,2,10,-6,-10,8,-8,-10,-4,-6,-4},{"Swimmer Build",4,-2,6,8,16,-6,10,-8,-8,18,8,6},{"Rugby Build",16,10,22,16,20,10,0,10,6,18,12,10},{"V Taper",6,-4,10,6,22,-4,12,-12,-8,22,12,8},{"Stocky Build",12,12,18,12,10,16,-4,16,20,12,12,10}}
+}) do for i,b in ipairs(set) do profiles[id].builds[19+i]=b end end
+controls.order(profiles[1].builds,{18,14,2,21,1,3,4,11,22,5,10,23,6,9,20,13,8,12,17,24,7,15,16,19})
+controls.order(profiles[2].builds,{18,14,2,3,20,1,4,21,5,6,23,7,8,22,17,13,11,9,24,10,12,15,16,19})
+controls.order(profiles[1].busts,{20,21,18,6,9,1,2,7,8,10,3,12,11,13,4,14,22,15,5,19,23,16,17,24,25})
+controls.order(profiles[2].busts,{9,1,2,3,4,5,6,7,8,10})
 controls.order(mixes,{16,12,11,2,1,3,4,5,6,8,9,15,13,7,14,10,17})
 local function physique(id,index)
 local q={}
@@ -176,15 +186,15 @@ end
 local skin={ready=0,wait=0,choice={1,1},names={"Native","Smooth","Athletic","Six-Pack","Heavy","Ripped","Bodybuilder"}}
 if vise.events and vise.events.on and vise.events.emit then
 pcall(vise.events.on,"fitlab.skin.ready.v1",function(v)
- if v==1 or v==2 then
-  if v==2 and not skin.dual then
-  skin.dual=true
-  skin.last=nil
-  if skin.job then skin.job.sent=false skin.ack=nil end
-  end
-  if skin.ready==0 then skin.wait=0 end
-  skin.ready=5
- end
+if v==1 or v==2 then
+if v==2 and not skin.dual then
+skin.dual=true
+skin.last=nil
+if skin.job then skin.job.sent=false skin.ack=nil end
+end
+if skin.ready==0 then skin.wait=0 end
+skin.ready=5
+end
 end)
 end
 skin.messages={[0]="Native skin selected",[1]="Waiting for torso lookup",[2]="Torso lookup / check visually",[3]="Unavailable on this build",[4]="Paused by Modmee",[6]="Torso lookup / Six-Pack fallback"}
@@ -212,68 +222,68 @@ store.put("surface"..actor,tostring(i))
 end
 if vise.events and vise.events.on then
 pcall(vise.events.on,"fitlab.skin.status.v1",function(n)
- if type(n)=="number" and n%1==0 then
-  local code=math.floor(n/10)
-  if code==actor*10+skin.requestTier() then
-  if skin.job and skin.job.sent and (n%10==7 or n%10==3 or n%10==4) then skin.ack=n%10 end
-  skin.status=n%10==2 and (skin.names[code%10].." / torso lookup matched") or skin.messages[n%10]
-  skin.age=0
-  end
- end
+if type(n)=="number" and n%1==0 then
+local code=math.floor(n/10)
+if code==actor*10+skin.requestTier() then
+if skin.job and skin.job.sent and (n%10==7 or n%10==3 or n%10==4) then skin.ack=n%10 end
+skin.status=n%10==2 and (skin.names[code%10].." / torso lookup matched") or skin.messages[n%10]
+skin.age=0
+end
+end
 end)
 end
 local function skinTick(dt,off)
 if skin.ready<=0 then return end
 if skin.openDelay then
- skin.openDelay=skin.openDelay-dt
- if skin.openDelay<=0 then skin.openDelay=nil end
+skin.openDelay=skin.openDelay-dt
+if skin.openDelay<=0 then skin.openDelay=nil end
 end
 if not skin.requested and not skin.openDelay and vise.events and ((show and cursor==48) or (skin.job and skin.job.background) or (not off and (skin.choice[1]>1 or skin.choice[2]>1))) then
- local ok,accepted=pcall(vise.events.emit,"fitlab.skin.open.v1",1)
- if ok and accepted~=false then skin.requested=true else skin.openDelay=.5 end
+local ok,accepted=pcall(vise.events.emit,"fitlab.skin.open.v1",1)
+if ok and accepted~=false then skin.requested=true else skin.openDelay=.5 end
 end
 skin.age=(skin.age or 0)+dt
 skin.ready=math.max(0,skin.ready-dt)
 if skin.ready==0 then
- skin.dual,skin.requested=nil,nil
- skin.last,skin.status=nil,nil
- if cursor==48 then cursor=47 framed=nil end
- return
+skin.dual,skin.requested=nil,nil
+skin.last,skin.status=nil,nil
+if cursor==48 then cursor=47 framed=nil end
+return
 end
 local i=skin.requestTier()
 local code=off and 0 or (skin.pin and 100 or 0)+actor*10+i
 if skin.dual and not skin.closing then
- local tier=off and (original and 1 or skin.choice[actor]) or i
- local l=actor==1 and tier or skin.choice[1]
- local j=actor==2 and tier or skin.choice[2]
- code=(skin.pin and 3000 or 1000)+actor*100+l*10+j
+local tier=off and (original and 1 or skin.choice[actor]) or i
+local l=actor==1 and tier or skin.choice[1]
+local j=actor==2 and tier or skin.choice[2]
+code=(skin.pin and 3000 or 1000)+actor*100+l*10+j
 end
 skin.wait=skin.wait-dt
 if code~=skin.last then skin.status=nil end
 if code~=skin.last or (code~=0 and skin.wait<=0) then
- skin.wait,skin.last=skin.dual and 2 or 1,code
- if not off and skin.job and skin.job.id==actor and (not skin.job.sent or (skin.job.background and not skin.ack)) and not skin.pin then
-  skin.job.sent=true
-  code=code+(skin.dual and 1000 or 200)
- end
- local ok,accepted=pcall(vise.events.emit,"fitlab.skin.select.v1",code)
- if not ok or accepted==false then
-  if skin.job then skin.job.sent=false end
-  skin.wait,skin.status=.35,nil
- end
+skin.wait,skin.last=skin.dual and 2 or 1,code
+if not off and skin.job and skin.job.id==actor and (not skin.job.sent or (skin.job.background and not skin.ack)) and not skin.pin then
+skin.job.sent=true
+code=code+(skin.dual and 1000 or 200)
+end
+local ok,accepted=pcall(vise.events.emit,"fitlab.skin.select.v1",code)
+if not ok or accepted==false then
+if skin.job then skin.job.sent=false end
+skin.wait,skin.status=.35,nil
+end
 end
 end
 local function changePhys(d,jump)
 if cursor==48 then
- skin.browse(actor,d==0 and 1 or (skin.browsed(actor)-1+d)%skin.count(actor)+1)
- return
+skin.browse(actor,d==0 and 1 or (skin.browsed(actor)-1+d)%skin.count(actor)+1)
+return
 end
 local i=cursor-30
 local q=profiles[actor].phys
 if i==1 then
- physique(actor,d==0 and 1 or controls.cycle(mixes,q[1],d))
+physique(actor,d==0 and 1 or controls.cycle(mixes,q[1],d))
 else
- q[i]=d==0 and (mixes[q[1]][i] or 0) or stepSlider(q[i],d*5,-100,100,jump)
+q[i]=d==0 and (mixes[q[1]][i] or 0) or stepSlider(q[i],d*5,-100,100,jump)
 end
 end
 local function restorePhys(id,raw)
@@ -283,8 +293,8 @@ if raw then ok,s=true,raw end
 if not ok or type(s)~="string" or #s>100 then return false end
 local q={}
 for part in s:gmatch("[^,]+") do
- if not part:match("^%-?%d+$") or math.abs(tonumber(part))>100 then return false end
- q[#q+1]=tonumber(part)
+if not part:match("^%-?%d+$") or math.abs(tonumber(part))>100 then return false end
+q[#q+1]=tonumber(part)
 end
 if #q~=17 or not mixes[q[1]] or table.concat(q,",")~=s then return false end
 if not raw then store.saved["physique"..id]=s end
@@ -295,9 +305,9 @@ local loaded=restore(1)
 for id=1,2 do
 local ok,raw=pcall(vise.storage.get,"surface"..id)
 if ok and type(raw)=="string" and raw:match("^[1-7]$") and tonumber(raw)<=skin.count(id) then
- skin.choice[id]=tonumber(raw)
- store.saved["surface"..id]=raw
- loaded=true
+skin.choice[id]=tonumber(raw)
+store.saved["surface"..id]=raw
+loaded=true
 end
 end
 for id=1,2 do if restorePhys(id) then loaded=true end end
@@ -316,30 +326,30 @@ end
 local function adjust(dir,jump)
 if cursor==1 then preset(controls.cycle(builds,build,dir))
 elseif cursor==2 then
- chest=controls.cycle(busts,chest==0 and 1 or chest,dir)
- for i=5,7 do v[i]=busts[chest][i-3] end
- edited=true
+chest=controls.cycle(busts,chest==0 and 1 or chest,dir)
+for i=5,7 do v[i]=busts[chest][i-3] end
+edited=true
 else
- local i=cursor-2
- local cap=capFor(i)
- v[i]=stepSlider(v[i],dir*2,i>20 and 0 or -cap,cap,jump)
- edited=true
+local i=cursor-2
+local cap=capFor(i)
+v[i]=stepSlider(v[i],dir*2,i>20 and 0 or -cap,cap,jump)
+edited=true
 end
 end
 local function resetOne()
 if cursor==1 then preset(1)
 elseif cursor==2 then
- chest=1
- for i=5,7 do v[i]=0 end
- edited=true
+chest=1
+for i=5,7 do v[i]=0 end
+edited=true
 else
- local i=cursor-2
- local bust=busts[chest]
- v[i]=(i>=5 and i<=7 and bust and bust[i-3]) or builds[build][i+1] or 0
- edited=false
- for k=1,math.min(20,#rows) do
-  if v[k]~=(builds[build][k+1] or 0) then edited=true break end
- end
+local i=cursor-2
+local bust=busts[chest]
+v[i]=(i>=5 and i<=7 and bust and bust[i-3]) or builds[build][i+1] or 0
+edited=false
+for k=1,math.min(20,#rows) do
+if v[k]~=(builds[build][k+1] or 0) then edited=true break end
+end
 end
 end
 local last,age,serial,writeFailed="",0,0,false
@@ -357,11 +367,11 @@ local volume=math.min(34,v[1]-excess*.6)
 if i==1 then n=volume
 elseif i==2 then n=n+excess*.32
 elseif actor==1 then
- if i==16 then n=n+excess*.42
- elseif i==17 then n=math.min(n,(36-volume)/.8)
- elseif i==18 then n=math.min(n,(36-volume)/.75) end
+if i==16 then n=n+excess*.42
+elseif i==17 then n=math.min(n,(36-volume)/.8)
+elseif i==18 then n=math.min(n,(36-volume)/.75) end
 end
-local cap=capFor(i)
+local cap=capFor(i,actor)
 return math.max(-cap,math.min(cap,math.floor(n+.5)))
 end
 local lastOff,lastAny=nil,false
@@ -372,33 +382,33 @@ local trim=q[i]
 return math.floor(base+trim*(1+(trim<0 and base or -base)/100)+.5)
 end
 function controls.pack(actor,v,off)
- local any=false
- for i=1,10 do
-  local n=off and 0 or output(i,v,actor)
-  any=any or n~=0
-  fields[i]=tostring(n)
- end
- fields[11]=tostring(actor)
- for i=11,20 do
-  local n=(off or (actor==2 and i>12)) and 0 or output(i,v,actor)
-  fields[i+1]=tostring(n)
-  any=any or n~=0
- end
- local q=profiles[actor].phys
- for i=1,15 do
-  local n=off and 0 or i==15 and q[3] or strength(q,i+3)
-  fields[21+i]=tostring(n)
-  any=any or n~=0
- end
- return table.concat(fields,",")..",",any
+local any=false
+for i=1,10 do
+local n=off and 0 or output(i,v,actor)
+any=any or n~=0
+fields[i]=tostring(n)
+end
+fields[11]=tostring(actor)
+for i=11,20 do
+local n=(off or (actor==2 and i>12)) and 0 or output(i,v,actor)
+fields[i+1]=tostring(n)
+any=any or n~=0
+end
+local q=profiles[actor].phys
+for i=1,15 do
+local n=off and 0 or i==15 and q[3] or strength(q,i+3)
+fields[21+i]=tostring(n)
+any=any or n~=0
+end
+return table.concat(fields,",")..",",any
 end
 function controls.remember(id,values)
 local data,any=controls.pack(id,values,false)
 local key="recovery"..id
 local old=store.saved[key]
 if not old then
- local ok,s=pcall(vise.storage.get,key)
- if ok then old=s store.saved[key]=s end
+local ok,s=pcall(vise.storage.get,key)
+if ok then old=s store.saved[key]=s end
 end
 if old or any or store.pending[key] then store.put(key,"FR"..id..":"..data.."1") end
 end
@@ -412,20 +422,22 @@ if not force and off==lastOff and not writeFailed and (not lastAny or age<3) the
 if writeFailed and not force and age<.5 then return end
 local packet=last
 if force or off~=lastOff or writeFailed or last=="" then
- local data,any=controls.pack(actor,v,off)
- packet="CA3:"..data
- lastOff,lastAny=off,any
- if packet==last and not writeFailed and (not any or age<3) then return end
+local data,any=controls.pack(actor,v,off)
+packet="CA3:"..data
+lastOff,lastAny=off,any
+if packet==last and not writeFailed and (not any or age<3) then return end
 end
 serial=serial+1
-local ok,wrote=pcall(vise.storage.set,"atelier",packet..tostring(serial))
+local live=packet..tostring(serial)
+if vise.events and vise.events.emit then pcall(vise.events.emit,"fitlab.body.v1",live) end
+local ok,wrote=pcall(vise.storage.set,"atelier",live)
 age=0
 if ok and wrote then
- last=packet
- writeFailed=false
+last=packet
+writeFailed=false
 else
- if not writeFailed then log("VISE storage unavailable") end
- writeFailed=true
+if not writeFailed then log("VISE storage unavailable") end
+writeFailed=true
 end
 end
 local camera,framed,failed,rendering
@@ -442,12 +454,12 @@ if not camera and not rendering then return end
 pendingStop = true
 if not vise.native.available() then return end
 if rendering then
- if not pcall(call,"CAMERA::RENDER_SCRIPT_CAMS",renderSig,false,false,0,true,false,0) then return end
- rendering = nil
+if not pcall(call,"CAMERA::RENDER_SCRIPT_CAMS",renderSig,false,false,0,true,false,0) then return end
+rendering = nil
 end
 if camera then
- pcall(call,"CAMERA::SET_CAM_ACTIVE","i32,b->",camera,false)
- if not pcall(call,"CAMERA::DESTROY_CAM","i32,b->",camera,false) then return end
+pcall(call,"CAMERA::SET_CAM_ACTIVE","i32,b->",camera,false)
+if not pcall(call,"CAMERA::DESTROY_CAM","i32,b->",camera,false) then return end
 end
 camera,framed,rendering,pendingStop = nil,nil,nil,false
 end
@@ -510,12 +522,12 @@ do
 local unique={}
 local seen={}
 for _,hash in ipairs(menuActions) do
- if not seen[hash] then unique[#unique+1]=hash end
- seen[hash]=true
+if not seen[hash] then unique[#unique+1]=hash end
+seen[hash]=true
 end
 for _,hash in pairs(inputs) do
- if not seen[hash] then unique[#unique+1]=hash end
- seen[hash]=true
+if not seen[hash] then unique[#unique+1]=hash end
+seen[hash]=true
 end
 menuActions=unique
 end
@@ -530,34 +542,34 @@ end
 local blockWarning=false
 function inputs.guard()
 for i=1,#inputs.secondary do
- call("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",2,inputs.secondary[i],true)
+call("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",2,inputs.secondary[i],true)
 end
 for i=1,#menuActions do
- call("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,menuActions[i],true)
+call("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,menuActions[i],true)
 end
 end
 function controls.unlock()
 if controls.locked and vise.native.available() then
- local ok=pcall(call,"PLAYER::SET_PLAYER_CONTROL","i32,b,i32->",0,true,0)
- if ok then controls.locked=nil end
+local ok=pcall(call,"PLAYER::SET_PLAYER_CONTROL","i32,b,i32->",0,true,0)
+if ok then controls.locked=nil end
 end
 end
 local function guardMenu()
 if not show then return end
 if not controls.locked and (controls.key(40) or controls.key(38) or controls.key(37) or controls.key(39) or controls.key(9) or controls.key(13) or controls.key(46) or not gamepad) then
- local ok,on=pcall(call,"PLAYER::IS_PLAYER_CONTROL_ON","i32->b",0)
- if ok and on==true then controls.locked=pcall(call,"PLAYER::SET_PLAYER_CONTROL","i32,b,i32->",0,false,0) end
+local ok,on=pcall(call,"PLAYER::IS_PLAYER_CONTROL_ON","i32->b",0)
+if ok and on==true then controls.locked=pcall(call,"PLAYER::SET_PLAYER_CONTROL","i32,b,i32->",0,false,0) end
 end
 if not blockWarning and pcall(inputs.guard) then return end
 for _,hash in ipairs(inputs.secondary) do
- pcall(call,"PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",2,hash,true)
+pcall(call,"PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",2,hash,true)
 end
 for i,hash in ipairs(menuActions) do
- local ok,err = pcall(call,"PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,hash,true)
- if not ok and not blockWarning then
-  blockWarning=true
-  log("Control guard failed: "..tostring(err))
- end
+local ok,err = pcall(call,"PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,hash,true)
+if not ok and not blockWarning then
+blockWarning=true
+log("Control guard failed: "..tostring(err))
+end
 end
 end
 local function wheel(k)
@@ -592,27 +604,27 @@ local horizontal=axis("RX")+key(68)-key(65)
 local vertical=axis("RY")+key(87)-key(83)
 local zoom=axis("RT")-axis("LT")+key(187)-key(189)+key(107)-key(109)
 if framed~=frameKey or resetView then
- local target=views[frameKey] or views[1]
- camState.ease=nil
- if camera and framed and not resetView then
-  local delta=(target[1]-orbit+math.pi)%(2*math.pi)-math.pi
-  camState.ease={elapsed=0,a=orbit,h=height,d=distance,delta=delta,target=target}
- else orbit,height,distance=target[1],target[2],target[3] end
- framed=frameKey
+local target=views[frameKey] or views[1]
+camState.ease=nil
+if camera and framed and not resetView then
+local delta=(target[1]-orbit+math.pi)%(2*math.pi)-math.pi
+camState.ease={elapsed=0,a=orbit,h=height,d=distance,delta=delta,target=target}
+else orbit,height,distance=target[1],target[2],target[3] end
+framed=frameKey
 end
 local e=camState.ease
 if e then
- if math.abs(horizontal)+math.abs(vertical)+math.abs(zoom)>.04 or scroll~=0 then
-  camState.ease=nil
- else
-  e.elapsed=e.elapsed+dt
-  local f=math.min(1,e.elapsed/.28)
-  f=f*f*(3-2*f)
-  orbit=e.a+e.delta*f
-  height=e.h+(e.target[2]-e.h)*f
-  distance=e.d+(e.target[3]-e.d)*f
-  if f>=1 then camState.ease=nil end
- end
+if math.abs(horizontal)+math.abs(vertical)+math.abs(zoom)>.04 or scroll~=0 then
+camState.ease=nil
+else
+e.elapsed=e.elapsed+dt
+local f=math.min(1,e.elapsed/.28)
+f=f*f*(3-2*f)
+orbit=e.a+e.delta*f
+height=e.h+(e.target[2]-e.h)*f
+distance=e.d+(e.target[3]-e.d)*f
+if f>=1 then camState.ease=nil end
+end
 end
 orbit=orbit+dt*2.35*horizontal
 height=limit(height+dt*vertical,-.77,1)
@@ -621,30 +633,30 @@ local a = heading + orbit
 local cx,cy,cz = x-math.sin(a)*distance,y+math.cos(a)*distance,z+height
 local yaw = (a % (2*math.pi))-math.pi
 if not camera then
- local c = call("CAMERA::CREATE_CAMERA_WITH_PARAMS","u32,v3,v3,f32,b,i32->i32",
-  vise.joaat("DEFAULT_SCRIPTED_CAMERA"),cx,cy,cz,0,0,yaw,39,false,2)
- if not c or c==0 or c==-1 then error("Camera creation failed") end
- camera=c
- camState={}
- call("CAMERA::SET_CAM_ACTIVE","i32,b->",c,true)
- rendering=true
- call("CAMERA::RENDER_SCRIPT_CAMS",renderSig,true,true,180,true,false,0)
+local c = call("CAMERA::CREATE_CAMERA_WITH_PARAMS","u32,v3,v3,f32,b,i32->i32",
+vise.joaat("DEFAULT_SCRIPTED_CAMERA"),cx,cy,cz,0,0,yaw,39,false,2)
+if not c or c==0 or c==-1 then error("Camera creation failed") end
+camera=c
+camState={}
+call("CAMERA::SET_CAM_ACTIVE","i32,b->",c,true)
+rendering=true
+call("CAMERA::RENDER_SCRIPT_CAMS",renderSig,true,true,180,true,false,0)
 else
- local t=camState
- t.checkIn=(t.checkIn or 0)-dt
- local moving=t.x~=cx or t.y~=cy or t.z~=cz or t.yaw~=yaw
- if moving or resetView or t.checkIn<=0 then
-  if not call("CAMERA::DOES_CAM_EXIST","i32->b",camera) then error("Camera lost") end
-  t.checkIn=.125
- end
- if t.x~=cx or t.y~=cy or t.z~=cz then
-  call("CAMERA::SET_CAM_COORD","i32,v3,b->",camera,cx,cy,cz,false)
-  t.x,t.y,t.z=cx,cy,cz
- end
- if t.yaw~=yaw then
-  call("CAMERA::SET_CAM_ROT","i32,v3,i32,b->",camera,0,0,yaw,2,false)
-  t.yaw=yaw
- end
+local t=camState
+t.checkIn=(t.checkIn or 0)-dt
+local moving=t.x~=cx or t.y~=cy or t.z~=cz or t.yaw~=yaw
+if moving or resetView or t.checkIn<=0 then
+if not call("CAMERA::DOES_CAM_EXIST","i32->b",camera) then error("Camera lost") end
+t.checkIn=.125
+end
+if t.x~=cx or t.y~=cy or t.z~=cz then
+call("CAMERA::SET_CAM_COORD","i32,v3,b->",camera,cx,cy,cz,false)
+t.x,t.y,t.z=cx,cy,cz
+end
+if t.yaw~=yaw then
+call("CAMERA::SET_CAM_ROT","i32,v3,i32,b->",camera,0,0,yaw,2,false)
+t.yaw=yaw
+end
 end
 end
 
@@ -683,22 +695,22 @@ local lucia=model=="0X6B13B6B43F959856" or model=="0XA6B910D64A400959"
 local jason=model=="0XFBF1DAE41545B75D" or model=="0XB7431D4F0C0A634F"
 if controls.override and (controls.override.model~=model or controls.override.id~=lead) then controls.override=nil end
 if show and press(113) and controls.toggleFrame~=controls.frame then
- controls.toggleFrame=controls.frame
- if controls.override then controls.override=nil else controls.override={model=model,id=lead} end
+controls.toggleFrame=controls.frame
+if controls.override then controls.override=nil else controls.override={model=model,id=lead} end
 end
 if not controls.override then
- if lucia and lead==1 then return p,1 end
- if jason and lead==2 then return p,2 end
- if (lucia or jason) and lead==3 then return end
+if lucia and lead==1 then return p,1 end
+if jason and lead==2 then return p,2 end
+if (lucia or jason) and lead==3 then return end
 end
 return p,lead,model
 end
 local fit={enabled=false,counts={},key="",levels={0,0,0,0,0,0},status="Off",timer=0}
 local function fitClear()
 if fit.list then
- for _,r in ipairs(fit.list) do
-  if r.sent and vise.anim and vise.anim.pose then pcall(vise.anim.pose.clear,fit.ped,r.name) end
- end
+for _,r in ipairs(fit.list) do
+if r.sent and vise.anim and vise.anim.pose then pcall(vise.anim.pose.clear,fit.ped,r.name) end
+end
 end
 
 fit.batch=nil
@@ -722,8 +734,8 @@ return fit.epoch==0 and key or key.."_e"..fit.epoch
 end
 local function flushFit()
 if fit.saveKey then
- store.put(fit.saveKey,fit.saveValue)
- fit.saveKey,fit.saveValue=nil,nil
+store.put(fit.saveKey,fit.saveValue)
+fit.saveKey,fit.saveValue=nil,nil
 end
 end
 local function fitBind(p,key)
@@ -739,12 +751,12 @@ key=fit.storageKey(key)
 local ok,s=pcall(vise.storage.get,key)
 if store.pending[key] then ok,s=true,store.pending[key] end
 if ok and type(s)=="string" and (s:match("^%d+,%d+,%d+,%d+,%d+$") or s:match("^%d+,%d+,%d+,%d+,%d+,%d+$")) then
- local a={}
- for n in s:gmatch("%d+") do a[#a+1]=tonumber(n) end
- for i,k in ipairs(a) do if k>(i==1 and 100 or 20) then return end end
- a[6]=a[6] or 0
- if not store.pending[key] then store.saved[key]=s end
- fit.levels=a
+local a={}
+for n in s:gmatch("%d+") do a[#a+1]=tonumber(n) end
+for i,k in ipairs(a) do if k>(i==1 and 100 or 20) then return end end
+a[6]=a[6] or 0
+if not store.pending[key] then store.saved[key]=s end
+fit.levels=a
 end
 end
 function fit.enable(on)
@@ -777,35 +789,35 @@ local function radius(p,r)
 local x,y,z=point(p,r.index)
 local a,b,c=point(p,r.anchor)
 if x and a then
- local d=math.sqrt((x-a)^2+(y-b)^2+(z-c)^2)
- if d>0.02 and d<0.55 then return d end
+local d=math.sqrt((x-a)^2+(y-b)^2+(z-c)^2)
+if d>0.02 and d<0.55 then return d end
 end
 end
 local function scanFit(p)
 local list={}
 local function ring(group,parent,prefix,suffixes)
- local anchor=bone(p,parent)
- if not anchor then return end
- for suffix in suffixes:gmatch("%S+") do
-  local name=prefix..suffix
-  local index=bone(p,name)
-  if index and index~=anchor then
-  list[#list+1]={index=index,anchor=anchor,name=name,group=group,samples={},
-   rear=(suffix=="cb" and (prefix:find("thighbutt_",1,true) or prefix:find("thigh01_",1,true))) or (parent=="skel_spine1" or parent=="skel_pelvis") and
-    (suffix=="cb" or suffix=="lb" or suffix=="rb")}
-  end
- end
+local anchor=bone(p,parent)
+if not anchor then return end
+for suffix in suffixes:gmatch("%S+") do
+local name=prefix..suffix
+local index=bone(p,name)
+if index and index~=anchor then
+list[#list+1]={index=index,anchor=anchor,name=name,group=group,samples={},
+rear=(suffix=="cb" and (prefix:find("thighbutt_",1,true) or prefix:find("thigh01_",1,true))) or (parent=="skel_spine1" or parent=="skel_pelvis") and
+(suffix=="cb" or suffix=="lb" or suffix=="rb")}
+end
+end
 end
 ring(2,"skel_spine4","gm_u01_c_spine4_","cf lf rf")
 ring(2,"skel_spine5","gm_u01_c_spine5_","cf lf rf")
 ring(3,"skel_spine1","gm_u01_c_spine1_","cf lf rf l r cb lb rb")
 ring(4,"skel_pelvis","gm_l01_c_pelvis_","cb lb rb l r")
 for _,side in ipairs({"l","r"}) do
- local thigh="skel_"..side.."_thigh"
- local prefix="gm_l01_"..side.."_thigh"
- ring(4,thigh,prefix.."butt_","cb")
- ring(4,thigh,"gm_u01_"..side.."_thigh01_","cb")
- for _,k in ipairs({"01","02"}) do ring(5,thigh,prefix..k.."_","cb cf o") end
+local thigh="skel_"..side.."_thigh"
+local prefix="gm_l01_"..side.."_thigh"
+ring(4,thigh,prefix.."butt_","cb")
+ring(4,thigh,"gm_u01_"..side.."_thigh01_","cb")
+for _,k in ipairs({"01","02"}) do ring(5,thigh,prefix..k.."_","cb cf o") end
 end
 return list
 end
@@ -818,10 +830,10 @@ local function extra(i) return math.max(0,strength(q,i)) end
 local fat=math.max(0,q[3])
 local function mm(i,n) return math.min(20,a[i]+a[1]*n/100)*0.001 end
 fit.amounts={0,mm(2,.24*pos(5)+.12*pos(19)+.1*pos(20)+.04*extra(5)),
- mm(3,.14*pos(8)+.12*pos(9)+.09*pos(14)+.04*fat+.02*extra(7)),
- mm(4,.25*pos(1)+.09*pos(2)+.09*pos(16)+.1*pos(17)+.14*pos(18)+.03*extra(15)+.02*extra(14)),
- mm(5,.22*pos(3)+.04*pos(1)+.04*extra(16)),
- mm(6,.10*pos(1)+.05*pos(2)+.05*pos(18)+.02*extra(15)+.02*fat)}
+mm(3,.14*pos(8)+.12*pos(9)+.09*pos(14)+.04*fat+.02*extra(7)),
+mm(4,.25*pos(1)+.09*pos(2)+.09*pos(16)+.1*pos(17)+.14*pos(18)+.03*extra(15)+.02*extra(14)),
+mm(5,.22*pos(3)+.04*pos(1)+.04*extra(16)),
+mm(6,.10*pos(1)+.05*pos(2)+.05*pos(18)+.02*extra(15)+.02*fat)}
 return fit.amounts
 end
 local probes={{1,0},{-1,0},{0,1},{0,-1},{0,-1},{0,1},{-1,0},{1,0}}
@@ -836,82 +848,82 @@ if n>.48 and n<1.17 then return y/n,z/n end
 end
 local function fitTick(p,dt,off)
 if not p or actor~=1 then
- if fit.ped then fitBind(nil,"") end
- return
+if fit.ped then fitBind(nil,"") end
+return
 end
 fit.timer=fit.timer-dt
 if fit.ped~=p or fit.timer<=0 then
- fit.timer=show and .15 or (fit.list and .35 or .5)
- local key=outfit(p)
- if fit.ped~=p or key~=fit.key then fitBind(p,key) end
+fit.timer=show and .15 or (fit.list and .35 or .5)
+local key=outfit(p)
+if fit.ped~=p or key~=fit.key then fitBind(p,key) end
 end
 local m=fitAmounts()
 if not off and not fit.list and math.max(m[2],m[3],m[4],m[5],m[6])==0 then
- fit.status="Idle"
- return
+fit.status="Idle"
+return
 end
 if off or math.max(m[2],m[3],m[4],m[5],m[6])==0 or blocked(p) then
- fitClear()
- fit.status=off and "Paused" or "Idle"
- return
+fitClear()
+fit.status=off and "Paused" or "Idle"
+return
 end
 if not (vise.anim and vise.anim.pose and vise.anim.pose.set_many) then fitClear() fit.status="Playback unavailable" return end
 if fit.batch then
- fit.refresh=fit.refresh-dt
- if fit.refresh>.002 then return end
- local ok,done=pcall(vise.anim.pose.set_many,p,fit.batch,fit.options)
- if ok and done then fit.refresh=.045 return end
- fitClear()
- fit.status="Fit lost. Press retry"
- fit.retry=math.huge
- return
+fit.refresh=fit.refresh-dt
+if fit.refresh>.002 then return end
+local ok,done=pcall(vise.anim.pose.set_many,p,fit.batch,fit.options)
+if ok and done then fit.refresh=.045 return end
+fitClear()
+fit.status="Fit lost. Press retry"
+fit.retry=math.huge
+return
 end
 if fit.retry>0 then fit.retry=fit.retry-dt return end
 if fit.phase<9 and not show then if fit.list then fitClear() end fit.status="Open to calibrate" return end
 if not fit.list then
- fit.list=scanFit(p)
- if #fit.list==0 then fitClear() fit.status="No garment bones found" fit.retry=math.huge return end
+fit.list=scanFit(p)
+if #fit.list==0 then fitClear() fit.status="No garment bones found" fit.retry=math.huge return end
 end
 if fit.phase<9 then
- if fit.wait>=3 then
-  for _,r in ipairs(fit.list) do r.samples[fit.phase]=radius(p,r) end
-  fit.wait=0
- end
- if fit.wait==0 then fit.phase=fit.phase+1 end
- fit.wait=fit.wait+1
+if fit.wait>=3 then
+for _,r in ipairs(fit.list) do r.samples[fit.phase]=radius(p,r) end
+fit.wait=0
+end
+if fit.wait==0 then fit.phase=fit.phase+1 end
+fit.wait=fit.wait+1
 end
 local probe=probes[fit.phase]
 local batch={}
 for _,r in ipairs(fit.list) do
- local y,z
- if probe then y,z=.004*probe[1],.004*probe[2]
- else
-  if not r.checked then
-  r.y,r.z=direction(r.samples)
-  r.checked=true
-  if r.y then
-   fit.counts[r.group]=(fit.counts[r.group] or 0)+1
-   if r.rear then fit.counts[6]=(fit.counts[6] or 0)+1 end
-  end
-  end
-  local gap=math.min(.020,m[r.group]+(r.rear and m[6] or 0))
-  if r.y and gap>0 then y,z=r.y*gap,r.z*gap end
- end
- if y then
-  batch[#batch+1]={bone=r.name,pos={x=0,y=y,z=z}}
-  r.sent=true
- elseif r.sent and vise.anim and vise.anim.pose then pcall(vise.anim.pose.clear,p,r.name) r.sent=false end
+local y,z
+if probe then y,z=.004*probe[1],.004*probe[2]
+else
+if not r.checked then
+r.y,r.z=direction(r.samples)
+r.checked=true
+if r.y then
+fit.counts[r.group]=(fit.counts[r.group] or 0)+1
+if r.rear then fit.counts[6]=(fit.counts[6] or 0)+1 end
+end
+end
+local gap=math.min(.020,m[r.group]+(r.rear and m[6] or 0))
+if r.y and gap>0 then y,z=r.y*gap,r.z*gap end
+end
+if y then
+batch[#batch+1]={bone=r.name,pos={x=0,y=y,z=z}}
+r.sent=true
+elseif r.sent and vise.anim and vise.anim.pose then pcall(vise.anim.pose.clear,p,r.name) r.sent=false end
 end
 if #batch>0 then
- local ok,done=pcall(vise.anim.pose.set_many,p,batch,{ttl=100,additive=true,weight=1})
- if ok and done then
-  if not probe then
-  fit.batch,fit.refresh=batch,.045
-  fit.options={ttl=100,additive=true,weight=1}
-  end
-  fit.status=probe and "Calibrating" or (#batch.." responsive bones")
-  return
- end
+local ok,done=pcall(vise.anim.pose.set_many,p,batch,{ttl=100,additive=true,weight=1})
+if ok and done then
+if not probe then
+fit.batch,fit.refresh=batch,.045
+fit.options={ttl=100,additive=true,weight=1}
+end
+fit.status=probe and "Calibrating" or (#batch.." responsive bones")
+return
+end
 end
 fitClear()
 fit.status="No stable fit"
@@ -1006,7 +1018,7 @@ s.nextCheck=s.time+.1
 local x,y,z=call("ENTITY::GET_ENTITY_COORDS","h,b->v3",s.p,true)
 if not z or math.abs(x-s.x)>2 or math.abs(y-s.y)>2 or math.abs(z-s.z)>2 then return demo.stop("Stopped / character moved") end
 if s.api.is_playing(s.p,s.dict,s.clip)==true then
- if not s.started then s.started=true s.time=0 s.nextCheck=.1 demo.status="Playing  /  "..demo.clips[demo.choice][1] end
+if not s.started then s.started=true s.time=0 s.nextCheck=.1 demo.status="Playing  /  "..demo.clips[demo.choice][1] end
 elseif s.started then demo.stop("Playback ended")
 elseif s.time>=4 then demo.stop("Clip unavailable / try another") end
 end
@@ -1016,8 +1028,8 @@ local s=demo.live
 demo.live=nil
 demo.status=reason or "Ready"
 if s and s.dict then
- local ok,done=pcall(s.api.stop,s.p,s.dict,s.clip,.3)
- if not ok or done==false then demo.status="Stop unconfirmed" end
+local ok,done=pcall(s.api.stop,s.p,s.dict,s.clip,.3)
+if not ok or done==false then demo.status="Stop unconfirmed" end
 end
 end
 
@@ -1055,8 +1067,8 @@ local tryOn={saved={},notice="",timer=0}
 for i=1,2 do
 local ok,raw=pcall(vise.storage.get,"fittingLook"..i)
 if ok and type(raw)=="string" and raw:match("^%d+$") then
- local id=tonumber(raw)
- if id and id>0 and id<4294967295 then tryOn.saved[i]=id end
+local id=tonumber(raw)
+if id and id>0 and id<4294967295 then tryOn.saved[i]=id end
 end
 end
 local function note(msg)
@@ -1070,9 +1082,9 @@ end
 local function wear(p,id)
 local ok,accepted=pcall(call,"PED::_SET_PRESET_OUTFIT_FOR_PED","h,u32->b",p,id)
 if ok and accepted==true then
- fitClear()
- fit.timer=0
-  return true
+fitClear()
+fit.timer=0
+return true
 end
 return false
 end
@@ -1080,36 +1092,36 @@ local function restoreLook()
 local t=tryOn.active
 if not t then return true end
 if not vise.native.handle_valid(t.p) then
- note("Original outfit unavailable")
- tryOn.active=nil
- return false
+note("Original outfit unavailable")
+tryOn.active=nil
+return false
 end
 local now=outfitId(t.p)
 if now and now~=t.target and now~=t.old then
- tryOn.active=nil
- note("Kept new outfit")
- return true
+tryOn.active=nil
+note("Kept new outfit")
+return true
 end
 if wear(t.p,t.old) then
- tryOn.active=nil
- note("Original outfit requested")
- return true
+tryOn.active=nil
+note("Original outfit requested")
+return true
 end
 note("Restore failed. Retry on Body")
 return false
 end
 local function changeLook(p,remember)
 if tryOn.active then
- if remember then note("Restore your outfit before saving") else restoreLook() end
- return
+if remember then note("Restore your outfit before saving") else restoreLook() end
+return
 end
 local now=outfitId(p)
 if not now then note("Preview requires a preset outfit") return end
 if remember then
- tryOn.saved[actor]=now
- local ok,wrote=pcall(vise.storage.set,"fittingLook"..actor,tostring(now))
- note(ok and wrote and "Fitting look saved" or "Save failed. Session only")
- return
+tryOn.saved[actor]=now
+local ok,wrote=pcall(vise.storage.set,"fittingLook"..actor,tostring(now))
+note(ok and wrote and "Fitting look saved" or "Save failed. Session only")
+return
 end
 local id=tryOn.saved[actor]
 if not id then note("Save a fitted look first") return end
@@ -1123,14 +1135,14 @@ tryOn.timer=math.max(0,tryOn.timer-dt)
 local t=tryOn.active
 if not t then return end
 if not show or t.p~=p then
- if not t.tried then t.tried=true restoreLook() end
- return
+if not t.tried then t.tried=true restoreLook() end
+return
 end
 t.tried=false
 t.age=t.age+dt
 if t.age>1.5 and not t.checked then
- t.checked=true
- if outfitId(p)~=t.target then note("Preview unconfirmed. Restore on Body") end
+t.checked=true
+if outfitId(p)~=t.target then note("Preview unconfirmed. Restore on Body") end
 end
 end
 
@@ -1162,11 +1174,11 @@ local vice={time=0,progress=0,help=false,resetUntil=0,scale=1,opacity=.98,openKe
 do
 local ok,raw=pcall(vise.storage.get,"vice_ui")
 if ok and type(raw)=="string" then
- local a,b,c=raw:match("^(%d+),(%d+),(%d+)$")
- vice.scale=limit((tonumber(a) or 100)/100,.75,1.12)
- vice.opacity=limit((tonumber(b) or 98)/100,.65,1)
- local k=tonumber(c)
- if k and k>=65 and k<=90 then vice.openKey=k end
+local a,b,c=raw:match("^(%d+),(%d+),(%d+)$")
+vice.scale=limit((tonumber(a) or 100)/100,.75,1.12)
+vice.opacity=limit((tonumber(b) or 98)/100,.65,1)
+local k=tonumber(c)
+if k and k>=65 and k<=90 then vice.openKey=k end
 end
 end
 vice.shareKit={alpha="0123456789ABCDEFGHIJKLMNOPQRSTUV",names="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -",actions={"Rename","Show share code","Import code"}}
@@ -1199,35 +1211,56 @@ local phys={m}
 for i=2,17 do phys[i]=mixes[m][i] or 0 end
 return body,phys
 end
-local function valid(i,n,rowsCount)
+local function valid(i,n,rowsCount,id)
 if i>rowsCount then return n>=-100 and n<=100 end
-return math.abs(n)<=capFor(i) and (i<=20 or n>=0)
+return math.abs(n)<=capFor(i,id) and (i<=20 or n>=0)
+end
+function kit.cap(i)
+if i<=6 then return 12 end
+if i==15 then return 70 end
+if i==14 or i>=19 then return 100 end
+return 50
+end
+function kit.extra(v)
+local last=6
+for i=7,#v do if v[i]~=0 then last=33 break end end
+if last==6 then return "" end
+local parts={}
+for i=7,33 do parts[i-6]=string.format("%02X",v[i]+100) end
+return table.concat(parts)
 end
 function kit.npcValues(s)
-if type(s)~="string" or #s>23 then return end
+if type(s)~="string" or #s>164 then return end
 local values={}
 for part in s:gmatch("[^,]+") do
- local x=tonumber(part)
- if not x or x%1~=0 or math.abs(x)>12 then return end
- values[#values+1]=x
+local x=tonumber(part)
+if not x or x%1~=0 or math.abs(x)>kit.cap(#values+1) then return end
+values[#values+1]=x
 end
-if #values==6 and table.concat(values,",")==s then return values end
+if (#values==6 or #values==33) and table.concat(values,",")==s then return values end
 end
 local function modelTag(m)
 return string.rep("0",18-#m)..m:sub(3)
 end
 function kit.decode(s,id,model)
 if s:sub(1,3)=="F1N" then
- if not model then return nil,"Switch to the matching NPC first" end
- if #s~=28 or not s:match("^F1N[0-9A-V]+$") or seal(s:sub(1,25))~=s then return nil,"Invalid NPC code" end
- if s:sub(4,19)~=modelTag(model) then return nil,"Different NPC model / "..s:sub(12,19) end
- local values={}
- for i=20,25 do
-  local x=kit.alpha:find(s:sub(i,i),1,true)-13
-  if math.abs(x)>12 then return nil,"Invalid NPC scale" end
-  values[#values+1]=x
- end
- return table.concat(values,",")
+if not model then return nil,"Switch to the matching NPC first" end
+if (#s~=28 and #s~=82) or not s:match("^F1N[0-9A-V]+$") or seal(s:sub(1,-4))~=s then return nil,"Invalid NPC code" end
+if s:sub(4,19)~=modelTag(model) then return nil,"Different NPC model / "..s:sub(12,19) end
+local values={}
+for i=20,25 do
+local x=kit.alpha:find(s:sub(i,i),1,true)-13
+if math.abs(x)>12 then return nil,"Invalid NPC scale" end
+values[#values+1]=x
+end
+if #s==82 then
+for pos=26,78,2 do
+local x=tonumber(s:sub(pos,pos+1),16)
+if not x or math.abs(x-100)>kit.cap(#values+1) then return nil,"Invalid NPC detail" end
+values[#values+1]=x-100
+end
+end
+return table.concat(values,",")
 end
 if model then return nil,"Use an NPC share code (F1N)" end
 if #s<10 or #s>124 or (#s-10)%3~=0 or not s:match("^F1[LJ][0-9A-V]+$") then return nil,"Check code length and spelling" end
@@ -1239,22 +1272,22 @@ local body,phys=bases(id,get(4),get(5),math.floor(get(6)/16),get(7),t)
 if not body then return nil,"Unsupported preset" end
 local count,last=#body-3,0
 for k=8,#s-3,3 do
- local x=get(k)*1024+get(k+1)*32+get(k+2)
- local i,n=math.floor(x/201)+1,x%201-100
- if i<=last or i>count+16 or not valid(i,n,count) then return nil,"Invalid slider data" end
- if i<=count then body[i+3]=n else phys[i-count+1]=n end
- last=i
+local x=get(k)*1024+get(k+1)*32+get(k+2)
+local i,n=math.floor(x/201)+1,x%201-100
+if i<=last or i>count+16 or not valid(i,n,count,id) then return nil,"Invalid slider data" end
+if i<=count then body[i+3]=n else phys[i-count+1]=n end
+last=i
 end
-for i=1,count do if not valid(i,body[i+3],count) then return nil,"Invalid base" end end
+for i=1,count do if not valid(i,body[i+3],count,id) then return nil,"Invalid base" end end
 return "v2,"..table.concat(body,",").."|"..table.concat(phys,",")..(t==0 and "" or "|"..t)
 end
 function kit.encode(entry)
 if entry.model then
- local values=kit.npcValues(entry.raw)
- if not values then return end
- local code="F1N"..modelTag(entry.model)
- for _,value in ipairs(values) do code=code..pack(value+12) end
- return seal(code)
+local values=kit.npcValues(entry.raw)
+if not values then return end
+local code="F1N"..modelTag(entry.model)
+for i=1,6 do code=code..pack(values[i]+12) end
+return seal(code..kit.extra(values))
 end
 local s=entry.raw
 if not s or #s>255 then return end
@@ -1262,8 +1295,8 @@ local a,b,t=s:match("^v2,([^|]+)|([^|]+)|?(%d*)$")
 if not a then return end
 local data={}
 for n in (a..","..b):gmatch("[^,]+") do
- if not n:match("^%-?%d+$") then return end
- data[#data+1]=tonumber(n)
+if not n:match("^%-?%d+$") then return end
+data[#data+1]=tonumber(n)
 end
 local id=entry.id
 local count=#profiles[id].rows
@@ -1274,11 +1307,11 @@ local body,phys=bases(id,shape,ch,edit,mix,t)
 if not body or (edit~=0 and edit~=1) or shape>31 or mix>31 or ch>31 then return end
 local code=(id==1 and "F1L" or "F1J")..pack(shape)..pack(ch)..pack(edit*16+t)..pack(mix)
 for i=1,count+16 do
- local n=data[i+(i<=count and 3 or 4)]
- if not valid(i,n,count) then return end
- if n~=(i<=count and body[i+3] or phys[i-count+1]) then
-  code=code..triplet((i-1)*201+n+100)
- end
+local n=data[i+(i<=count and 3 or 4)]
+if not valid(i,n,count,id) then return end
+if n~=(i<=count and body[i+3] or phys[i-count+1]) then
+code=code..triplet((i-1)*201+n+100)
+end
 end
 code=seal(code)
 if kit.decode(code,id)==s then return code end
@@ -1295,13 +1328,13 @@ local raw=entry.raw
 entry.title,entry.detail="Empty",""
 if not raw then return end
 if entry.model then
- local values=vice.shareKit.npcValues(raw)
- if not values then entry.title="Unreadable" return end
- local total=0
- for _,v in ipairs(values) do if v~=0 then total=total+1 end end
- entry.title=total==0 and "Native" or "NPC shape"
- entry.detail=total.." / 6 regions adjusted"
- return
+local values=vice.shareKit.npcValues(raw)
+if not values then entry.title="Unreadable" return end
+local total=0
+for _,v in ipairs(values) do if v~=0 then total=total+1 end end
+entry.title=total==0 and "Native" or "NPC shape"
+entry.detail=total.." sliders adjusted"
+return
 end
 local buildId,custom,mix,tier=raw:match("^v2,(%d+),%d+,(%d),[^|]+|(%d+),[^|]+|?(%d*)$")
 local base=profiles[entry.id].builds[tonumber(buildId)]
@@ -1312,13 +1345,13 @@ entry.detail=muscle[1].." / "..(skin.names[tonumber(tier)] or "Keep skin")
 end
 for id=1,2 do
 for i=1,5 do
- local key="vice_custom"..id..(i==1 and "" or "_"..i)
- local ok,raw=pcall(vise.storage.get,key)
- local entry={id=id,key=key,raw=ok and type(raw)=="string" and raw~="" and raw or nil,number=i}
- vice.describe(entry)
- local has,name=pcall(vise.storage.get,key.."_name")
- entry.name=has and type(name)=="string" and #name<=16 and name:match("^[A-Z0-9 %-]*$") or ""
- vice.slots[id][i]=entry
+local key="vice_custom"..id..(i==1 and "" or "_"..i)
+local ok,raw=pcall(vise.storage.get,key)
+local entry={id=id,key=key,raw=ok and type(raw)=="string" and raw~="" and raw or nil,number=i}
+vice.describe(entry)
+local has,name=pcall(vise.storage.get,key.."_name")
+entry.name=has and type(name)=="string" and #name<=16 and name:match("^[A-Z0-9 %-]*$") or ""
+vice.slots[id][i]=entry
 end
 end
 local function customPreset(saveSlot,index)
@@ -1327,20 +1360,20 @@ local entry=vice.slots[actor][index or 1]
 local slot=entry.key
 local raw=entry.raw
 if saveSlot then
- if skin.job then note("Wait for Surface before saving") return end
- if original then note("Exit Compare to save") return end
- if raw and (vice.confirm~=slot or vice.time>=vice.untilSave) then
-  vice.confirm,vice.untilSave=slot,vice.time+3
-  note("Press save again to replace slot "..entry.number)
-  return
- end
- vice.confirm=nil
- raw="v2,"..build..","..chest..","..(vice.matchesShape(build) and 0 or 1)..","..table.concat(v,",").."|"..table.concat(profiles[actor].phys,",").."|"..skin.choice[actor]
- store.put(slot,raw)
- entry.raw=raw
- vice.describe(entry)
- note(store.pending[slot] and "Preset save pending" or "Saved slot "..entry.number)
- return
+if skin.job then note("Wait for Surface before saving") return end
+if original then note("Exit Compare to save") return end
+if raw and (vice.confirm~=slot or vice.time>=vice.untilSave) then
+vice.confirm,vice.untilSave=slot,vice.time+3
+note("Press save again to replace slot "..entry.number)
+return
+end
+vice.confirm=nil
+raw="v2,"..build..","..chest..","..(vice.matchesShape(build) and 0 or 1)..","..table.concat(v,",").."|"..table.concat(profiles[actor].phys,",").."|"..skin.choice[actor]
+store.put(slot,raw)
+entry.raw=raw
+vice.describe(entry)
+note(store.pending[slot] and "Preset save pending" or "Saved slot "..entry.number)
+return
 end
 vice.confirm=nil
 if not raw then note("Empty slot") return end
@@ -1351,27 +1384,27 @@ tier=tonumber(tier)
 local q=profiles[actor]
 local oldPhys=q.phys
 if not body or (tier and (tier<1 or tier>skin.count(actor))) or
- not restorePhys(actor,muscle) or not restore(actor,body) then
- q.phys=oldPhys
- note("Invalid preset")
- return
+not restorePhys(actor,muscle) or not restore(actor,body) then
+q.phys=oldPhys
+note("Invalid preset")
+return
 end
 v,build,chest,edited=q.v,q.build,q.chest,q.edited
-for i,pair in ipairs(vice.fullBodies) do
- if vice.fullBodyMatches(vice.fullBodyIndices(pair)) then
-  q.fullBody=i
-  store.put("fullBody"..actor,tostring(i))
-  break
- end
+for i,pair in ipairs(profiles[actor].pairs) do
+if vice.fullBodyMatches(vice.fullBodyIndices(pair)) then
+q.fullBody=i
+store.put("fullBody"..actor,tostring(i))
+break
+end
 end
 if skin.job then skin.finish(nil) end
 vice.padCompare=false
 if tier then
- skin.browse(actor,tier)
- skin.start(owner,entry.number)
- note("Slot "..entry.number.." / applying "..skin.names[tier])
+skin.browse(actor,tier)
+skin.start(owner,entry.number)
+note("Slot "..entry.number.." / applying "..skin.names[tier])
 else
- note("Loaded slot "..entry.number.." / skin unchanged")
+note("Loaded slot "..entry.number.." / skin unchanged")
 end
 return true
 end
@@ -1383,13 +1416,13 @@ if tab==4 then demo.stop() demo.savedClips={} demo.choice,demo.speed=1,100 retur
 if tab==5 then fitChange(p,0,0) return end
 if tab==8 then skin.browse(actor,1) return end
 if tab==6 or tab==7 then
- local q=profiles[actor].phys
- for i=tab==6 and 2 or 10,tab==6 and 9 or 17 do q[i]=0 end
+local q=profiles[actor].phys
+for i=tab==6 and 2 or 10,tab==6 and 9 or 17 do q[i]=0 end
 else
- local first=tab==1 and 3 or firstRow[tab]
- for row=first,finalRow[tab] do v[row-2]=0 end
- edited=true
- if tab==2 then chest=0 end
+local first=tab==1 and 3 or firstRow[tab]
+for row=first,finalRow[tab] do v[row-2]=0 end
+edited=true
+if tab==2 then chest=0 end
 end
 saveDelay=.45
 forcePublish=true
@@ -1407,11 +1440,19 @@ vice.fullBodies={
 {"Extreme Skinny","Extreme Skinny","Extreme Skinny"},
 {"Extreme Heavy","Extreme Heavy","Extreme Heavy"}
 }
-controls.order(vice.fullBodies,{9,2,3,1,4,5,6,7,8,10})
 for id=1,2 do
+local list={}
+profiles[id].pairs=list
+for i,e in ipairs(vice.fullBodies) do list[i]=e end
+local mix=id==1 and {1,2,3,1,7} or {2,3,5,4,7}
+for j,m in ipairs(mix) do
+local name=profiles[id].builds[j+19][1]
+list[10+j]={name,name,mixes[m][1]}
+end
+controls.order(list,id==1 and {9,2,3,12,1,4,13,14,11,5,15,6,7,8,10} or {9,2,3,11,1,12,4,14,5,13,6,15,7,8,10})
 local ok,raw=pcall(vise.storage.get,"fullBody"..id)
 local i=ok and tonumber(raw)
-if i and vice.fullBodies[i] then profiles[id].fullBody=i end
+if i and list[i] then profiles[id].fullBody=i end
 end
 vice.pairCache={{},{}}
 function vice.fullBodyIndices(entry)
@@ -1427,7 +1468,7 @@ end
 function vice.matchesShape(body)
 if not body or build~=body then return false end
 for i=1,math.min(20,#rows) do
- if v[i]~=(builds[body][i+1] or 0) then return false end
+if v[i]~=(builds[body][i+1] or 0) then return false end
 end
 return true
 end
@@ -1440,10 +1481,14 @@ end
 function vice.fullBodyMatches(body,muscle)
 return vice.matchesShape(body) and vice.matchesMuscle(muscle)
 end
+function vice.activePair()
+if build>=20 and vice.fullBodyMatches(vice.fullBodyIndices(profiles[actor].pairs[build-9])) then return build-9 end
+return profiles[actor].fullBody or 1
+end
 function vice.selectFullBody(direction)
-local i=profiles[actor].fullBody or 1
-i=direction==0 and 1 or controls.cycle(vice.fullBodies,i,direction)
-local body,muscle=vice.fullBodyIndices(vice.fullBodies[i])
+local i=vice.activePair()
+i=direction==0 and 1 or controls.cycle(profiles[actor].pairs,i,direction)
+local body,muscle=vice.fullBodyIndices(profiles[actor].pairs[i])
 if not body or not muscle then return false end
 preset(body)
 physique(actor,muscle)
@@ -1455,8 +1500,8 @@ function skin.finish(msg)
 local j=skin.job
 skin.job=nil
 if j and j.c then
- local ok=pcall(call,"MISC::_RELEASE_OUTFIT_COLLECTION","u32->",j.c)
- if not ok then msg="Collection release failed" end
+local ok=pcall(call,"MISC::_RELEASE_OUTFIT_COLLECTION","u32->",j.c)
+if not ok then msg="Collection release failed" end
 end
 skin.result=msg
 if j and j.reset and msg then note("Surface / "..msg) end
@@ -1477,16 +1522,16 @@ if not j then return end
 j.age=j.age+dt
 j.wait=j.wait-dt
 if (not j.background and (not show or vice.help or cursor~=48 or skin.ready<=0)) or original or actor~=j.id or
- skin.browsed(actor)~=j.tier or tryOn.active or j.age>4 then
- return skin.finish(j.age>4 and "Refresh timed out" or "Refresh cancelled")
+skin.browsed(actor)~=j.tier or tryOn.active or j.age>4 then
+return skin.finish(j.age>4 and "Refresh timed out" or "Refresh cancelled")
 end
 if j.background and skin.ready<=0 then return end
 if j.wait>0 then return end
 if j.settling then
- j.settling,j.nativeFirst,j.sent=false,false,false
- skin.last,skin.ack,skin.status=nil,nil,nil
- skin.result="Requesting "..skin.names[j.tier]
- return
+j.settling,j.nativeFirst,j.sent=false,false,false
+skin.last,skin.ack,skin.status=nil,nil,nil
+skin.result="Requesting "..skin.names[j.tier]
+return
 end
 if skin.ack==nil then return end
 if skin.ack==3 or skin.ack==4 then return skin.finish("Surface unavailable") end
@@ -1496,16 +1541,16 @@ if p~=j.p or blocked(p) then return skin.finish("Player changed") end
 local worn=call("PED::_GET_EQUIPPED_OUTFIT_FOR_PED","h->u32",p)
 if type(worn)~="number" or (j.worn~=nil and worn~=j.worn) then return skin.finish("Outfit changed") end
 if not j.c then
- j.worn=worn
- local c=call("MISC::_REQUEST_OUTFIT_COLLECTION","->u32")
- if type(c)~="number" or c%65536==65535 then return skin.finish("No outfit collection") end
- j.c=c
- if call("MISC::_COPY_PED_OUTFIT_TO_COLLECTION","h,u32->b",p,c)~=true or
- call("VISE::_LOAD_OUTFIT_COLLECTION","u32->b",c)~=true then
-  return skin.finish("Outfit stream refused")
- end
- skin.result=j.nativeFirst and "Refreshing native torso" or "Streaming "..skin.names[j.tier]
- return
+j.worn=worn
+local c=call("MISC::_REQUEST_OUTFIT_COLLECTION","->u32")
+if type(c)~="number" or c%65536==65535 then return skin.finish("No outfit collection") end
+j.c=c
+if call("MISC::_COPY_PED_OUTFIT_TO_COLLECTION","h,u32->b",p,c)~=true or
+call("VISE::_LOAD_OUTFIT_COLLECTION","u32->b",c)~=true then
+return skin.finish("Outfit stream refused")
+end
+skin.result=j.nativeFirst and "Refreshing native torso" or "Streaming "..skin.names[j.tier]
+return
 end
 local req=call("MISC::_GET_APPEARANCE_OF_OUTFIT_COLLECTION","u32->h",j.c)
 if not req or req==0 or not vise.native.handle_valid(req) then return end
@@ -1513,16 +1558,16 @@ if j.req and req~=j.req then return skin.finish("Request changed") end
 j.req=req
 if call("MISC::_HAS_OUTFIT_REQUEST_LOADED","h->b",req)~=true then return end
 if call("MISC::_GET_APPEARANCE_OF_OUTFIT_COLLECTION","u32->h",j.c)~=req then
- return skin.finish("Request changed")
+return skin.finish("Request changed")
 end
 local accepted=call("INVENTORY::_APPLY_INVENTORY_ITEM_TO_PED","h,h,b->b",p,req,false)
 if accepted==true and j.nativeFirst then
- local c=j.c
- j.c,j.req=nil,nil
- call("MISC::_RELEASE_OUTFIT_COLLECTION","u32->",c)
- j.settling,j.wait=true,.25
- skin.result="Clearing previous definition"
- return
+local c=j.c
+j.c,j.req=nil,nil
+call("MISC::_RELEASE_OUTFIT_COLLECTION","u32->",c)
+j.settling,j.wait=true,.25
+skin.result="Clearing previous definition"
+return
 end
 if accepted==true then skin.select(j.tier) end
 skin.finish(accepted==true and (skin.names[j.tier].." requested / verify visually") or "Refresh refused")
@@ -1530,7 +1575,7 @@ end
 
 function vice.numericRow()
 return (cursor>=3 and cursor<=22) or cursor==24 or
- (cursor>=25 and cursor<=30 and fit.enabled) or (cursor>=32 and cursor<=47)
+(cursor>=25 and cursor<=30 and fit.enabled) or (cursor>=32 and cursor<=47)
 end
 vice.visits={{},{}}
 function vice.skipGroup(dir)
@@ -1539,23 +1584,23 @@ local current=category[page()]
 local memory=vice.visits[actor]
 memory[current]=cursor
 for step=1,#order do
- local tab=order[(index-1+step*dir)%#order+1]
- local group=category[tab]
- if group~=current then
-  for _,id in ipairs(order) do
-  if category[id]==group then cursor=memory[group] or firstRow[id] break end
-  end
-  previous,timer,neutral=0,0,true
-  vice.confirm=nil
-  return
- end
+local tab=order[(index-1+step*dir)%#order+1]
+local group=category[tab]
+if group~=current then
+for _,id in ipairs(order) do
+if category[id]==group then cursor=memory[group] or firstRow[id] break end
+end
+previous,timer,neutral=0,0,true
+vice.confirm=nil
+return
+end
 end
 end
 function vice.mark(i)
 if i>=3 and i<=22 then
- local k=i-2
- local bust=busts[chest]
- return (k>=5 and k<=7 and bust and bust[k-3]) or builds[build][k+1] or 0
+local k=i-2
+local bust=busts[chest]
+return (k>=5 and k<=7 and bust and bust[k-3]) or builds[build][k+1] or 0
 elseif i>=32 and i<=47 then return mixes[profiles[actor].phys[1]][i-30] or 0
 elseif i==24 then return 50 end
 return 0
@@ -1578,22 +1623,22 @@ if not h or h.actor~=actor then note("No adjustment to undo") return end
 vice.history=nil
 if h.speed then demo.speed=h.speed
 elseif h.level then
- if not fit.enabled or fit.ped~=p or outfit(p)~=h.key or fit.key~=h.key then
-  note("Outfit changed") return
- end
- fit.levels[h.row-24]=h.level
- fit.amounts,fit.batch,fit.retry=nil,nil,0
- if h.key~="" then
-  fit.saveKey,fit.saveValue,fit.saveIn=fit.storageKey(h.key),table.concat(fit.levels,",",1,fit.levels[6]==0 and 5 or 6),.32
- end
+if not fit.enabled or fit.ped~=p or outfit(p)~=h.key or fit.key~=h.key then
+note("Outfit changed") return
+end
+fit.levels[h.row-24]=h.level
+fit.amounts,fit.batch,fit.retry=nil,nil,0
+if h.key~="" then
+fit.saveKey,fit.saveValue,fit.saveIn=fit.storageKey(h.key),table.concat(fit.levels,",",1,fit.levels[6]==0 and 5 or 6),.32
+end
 else
- for i=1,#rows do v[i]=h.shape[i] end
- build,chest,edited=h.build,h.chest,h.edited
- for i=1,17 do profiles[actor].phys[i]=h.phys[i] end
- profiles[actor].fullBody=h.full
- store.put("fullBody"..actor,tostring(h.full))
- forcePublish,saveDelay=true,.45
- fit.amounts,fit.batch=nil,nil
+for i=1,#rows do v[i]=h.shape[i] end
+build,chest,edited=h.build,h.chest,h.edited
+for i=1,17 do profiles[actor].phys[i]=h.phys[i] end
+profiles[actor].fullBody=h.full
+store.put("fullBody"..actor,tostring(h.full))
+forcePublish,saveDelay=true,.45
+fit.amounts,fit.batch=nil,nil
 end
 note("Last adjustment undone")
 end
@@ -1601,31 +1646,31 @@ do
 local kit=vice.shareKit
 local serial=0
 local function result(value)
- local m=vice.manage
- if not show or not m or not m.ticket or m.entry.id~=(vice.npc.p and vice.npc.id or actor) or type(value)~="string" or
-  #value>130 or value:sub(1,6)~=m.ticket then return end
- m.ticket=nil
- local code=value:sub(7)
- if m.mode=="export" then
-  m.error=code=="+" and "Copied to clipboard" or "Copy failed / try again"
- elseif m.mode=="code" then
-  if code=="" then m.error="No valid code or clipboard busy" return end
-  local raw,reason=kit.decode(code,m.entry.id,m.entry.model)
-  if not raw then m.error=reason return end
-  m.value,m.error=code,"Pasted / check to continue"
- end
+local m=vice.manage
+if not show or not m or not m.ticket or m.entry.id~=(vice.npc.p and vice.npc.id or actor) or type(value)~="string" or
+#value>130 or value:sub(1,6)~=m.ticket then return end
+m.ticket=nil
+local code=value:sub(7)
+if m.mode=="export" then
+m.error=code=="+" and "Copied to clipboard" or "Copy failed / try again"
+elseif m.mode=="code" then
+if code=="" then m.error="No valid code or clipboard busy" return end
+local raw,reason=kit.decode(code,m.entry.id,m.entry.model)
+if not raw then m.error=reason return end
+m.value,m.error=code,"Pasted / check to continue"
+end
 end
 if vise.events and vise.events.on and vise.events.emit then
- local ok,registered=pcall(vise.events.on,"fitlab.clip.result.v1",result)
- kit.clip=ok and registered~=false
+local ok,registered=pcall(vise.events.on,"fitlab.clip.result.v1",result)
+kit.clip=ok and registered~=false
 end
 function kit.request(m)
- if not kit.clip then m.error="Clipboard unavailable / enter manually" return end
- serial=(serial+1)%100000
- m.ticket=string.format("%05d:",serial)
- m.deadline,m.error=vice.time+1.5,"Waiting for clipboard"
- local ok,sent=pcall(vise.events.emit,"fitlab.clip.v1",m.ticket..(m.mode=="export" and m.code or ""))
- if not ok or sent==false then m.ticket,m.error=nil,"Clipboard unavailable / enter manually" end
+if not kit.clip then m.error="Clipboard unavailable / enter manually" return end
+serial=(serial+1)%100000
+m.ticket=string.format("%05d:",serial)
+m.deadline,m.error=vice.time+1.5,"Waiting for clipboard"
+local ok,sent=pcall(vise.events.emit,"fitlab.clip.v1",m.ticket..(m.mode=="export" and m.code or ""))
+if not ok or sent==false then m.ticket,m.error=nil,"Clipboard unavailable / enter manually" end
 end
 end
 
@@ -1637,342 +1682,342 @@ local ok=pad("A") or press(13)
 local d=readDirection(dt)
 vice.lbDown=false
 if pad("B") or press(27) then
- m.ticket=nil
- if m.mode=="list" then vice.manage=nil
- else m.mode,m.error="list",nil end
- neutral=true
- return
+m.ticket=nil
+if m.mode=="list" then vice.manage=nil
+else m.mode,m.error="list",nil end
+neutral=true
+return
 end
 if m.mode=="list" then
- if d~=0 then m.index=(m.index-1+(d>0 and 1 or -1))%3+1 m.error=nil end
- if not ok then return end
- if m.index~=3 and not e.raw then m.error="Save a look first" return end
- m.error=nil
- if m.index==2 then
-  m.code=kit.encode(e)
-  if not m.code then m.error="Cannot share this slot" return end
-  m.mode="export"
- else
-  m.mode=m.index==1 and "name" or "code"
-  m.value=m.index==1 and e.name or ""
-  m.pos=1
- end
- return
+if d~=0 then m.index=(m.index-1+(d>0 and 1 or -1))%3+1 m.error=nil end
+if not ok then return end
+if m.index~=3 and not e.raw then m.error="Save a look first" return end
+m.error=nil
+if m.index==2 then
+m.code=kit.encode(e)
+if not m.code then m.error="Cannot share this slot" return end
+m.mode="export"
+else
+m.mode=m.index==1 and "name" or "code"
+m.value=m.index==1 and e.name or ""
+m.pos=1
+end
+return
 end
 if m.ticket then
- if vice.time<m.deadline then return end
- m.ticket,m.error=nil,"Update FitLabRow or enter manually"
+if vice.time<m.deadline then return end
+m.ticket,m.error=nil,"Update FitLabRow or enter manually"
 end
 if m.mode=="code" or m.mode=="export" then
- if pad("LS") or (key(17)==1 and press(m.mode=="code" and 86 or 67)) then kit.request(m) return end
- if key(17)==1 then return end
+if pad("LS") or (key(17)==1 and press(m.mode=="code" and 86 or 67)) then kit.request(m) return end
+if key(17)==1 then return end
 end
 if m.mode=="export" then if ok then m.mode,m.error="list",nil end return end
 if m.mode=="confirm" then
- if ok then
-  if store.pending[e.key] then m.error="Wait for pending save" return end
-  store.put(e.key,m.raw)
-  e.raw=m.raw
-  vice.describe(e)
-  kit.rename(e,"")
-  vice.manage=nil
-  note(store.pending[e.key] and "Import pending" or "Imported / select Load to apply")
- end
- return
+if ok then
+if store.pending[e.key] then m.error="Wait for pending save" return end
+store.put(e.key,m.raw)
+e.raw=m.raw
+vice.describe(e)
+kit.rename(e,"")
+vice.manage=nil
+note(store.pending[e.key] and "Import pending" or "Imported / select Load to apply")
+end
+return
 end
 local naming=m.mode=="name"
 local chars=naming and kit.names or kit.alpha
 if d~=0 then
- if math.abs(d)==1 then m.pos=(m.pos-1+d)%#chars+1
- else
-  local row=math.floor((m.pos-1)/8)
-  m.pos=((row+(d>0 and 1 or -1))%math.ceil(#chars/8))*8+(m.pos-1)%8+1
-  if m.pos>#chars then m.pos=d>0 and m.pos-32 or m.pos-8 end
- end
+if math.abs(d)==1 then m.pos=(m.pos-1+d)%#chars+1
+else
+local row=math.floor((m.pos-1)/8)
+m.pos=((row+(d>0 and 1 or -1))%math.ceil(#chars/8))*8+(m.pos-1)%8+1
+if m.pos>#chars then m.pos=d>0 and m.pos-32 or m.pos-8 end
+end
 end
 if pad("X") or press(8) then m.value=m.value:sub(1,-2) m.error=nil return end
 if pad("Y") or press(13) then
- if naming then
-  kit.rename(e,m.value)
-  vice.manage=nil
-  note(store.pending[e.key.."_name"] and "Name pending" or "Slot name updated")
- else
-  m.raw,m.error=kit.decode(m.value,e.id,e.model)
-  if m.raw then
-  m.preview={id=e.id,model=e.model,raw=m.raw}
-  vice.describe(m.preview)
-  m.mode="confirm"
-  end
- end
- return
+if naming then
+kit.rename(e,m.value)
+vice.manage=nil
+note(store.pending[e.key.."_name"] and "Name pending" or "Slot name updated")
+else
+m.raw,m.error=kit.decode(m.value,e.id,e.model)
+if m.raw then
+m.preview={id=e.id,model=e.model,raw=m.raw}
+vice.describe(m.preview)
+m.mode="confirm"
+end
+end
+return
 end
 local char
 if pad("A") then char=chars:sub(m.pos,m.pos)
 elseif press(32) and naming then char=" "
 elseif press(189) and naming then char="-"
 else
- for k=48,90 do
-  if (k<=57 or k>=65) and press(k) then
-  char=string.char(k)
-  if not chars:find(char,1,true) then m.error="Codes use 0-9 and A-V" return end
-  break
-  end
- end
+for k=48,90 do
+if (k<=57 or k>=65) and press(k) then
+char=string.char(k)
+if not chars:find(char,1,true) then m.error="Codes use 0-9 and A-V" return end
+break
+end
+end
 end
 if char then
- if #m.value>=(naming and 16 or 124) then m.error="Maximum length reached" return end
- m.error=nil
- m.value=m.value..char
+if #m.value>=(naming and 16 or 124) then m.error="Maximum length reached" return end
+m.error=nil
+m.value=m.value..char
 end
 end
 
 local function menuInput(p,dt,pad,held,combo)
- if vice.manage then
-  if vice.manage.entry.id~=actor or page()~=9 then vice.manage=nil return end
-  vice.manageInput(pad,dt)
-  return
- end
- if page()==9 and not vice.hidden and not vice.help and not original and not combo and not held("LB") and (pad("DPAD_RIGHT") or press(39) or press(77)) then
-  local entry=vice.slots[actor][cursor-48]
-  vice.manage={entry=entry,index=entry.raw and 1 or 3,mode="list"}
-  vice.confirm,vice.lbDown,neutral=nil,false,true
-  return
- end
- if vice.padCompare and not held("X") then vice.padCompare,original=false,false end
- if vice.hidden then
-  if pad("BACK") or press(72) then vice.hidden=false neutral=true end
-  vice.lbDown=false
-  return
- end
- if not vice.help and not combo and ((held("LB") and pad("BACK")) or press(72)) then
-  vice.hidden,vice.lbUsed,vice.lbDown=true,true,false
-  vice.padCompare,original=false,false
-  return
- end
- if cursor==48 and not skin.job and not vice.help and not original and not combo and not held("LB")
- and not held("RB") and (pad("LS") or press(84)) then
-  skin.pin=actor
-  skin.remaining=90
-  skin.last,skin.status=nil,nil
-  show=false
-  stopCamera()
-  return
- end
- local direction=readDirection(dt)
- local dirty=false
- local y=pad("Y")
- if direction~=0 or pad("RB") or held("LB") or pad("BACK") or y then vice.confirm=nil end
- local lb=held("LB")
- local backPage=vice.lbDown and not lb and not vice.lbUsed
- if lb and not vice.lbDown then vice.lbUsed=false end
- if lb and (combo or held("RB") or y or pad("A") or pad("X") or direction~=0 or pad("DPAD_LEFT") or pad("DPAD_RIGHT") or pad("LS")) then
-  vice.lbUsed=true
- end
- vice.lbDown=lb
- local resetRequested=press(36)
- local resetAll=(y and lb) or (resetRequested and vice.time<vice.resetUntil)
- if resetRequested then
-  vice.resetUntil=resetAll and 0 or vice.time+3
- end
- if not vice.help and not combo and not resetAll and not original then
-  if (lb and pad("LS")) or (key(17)==1 and press(90)) then
-  vice.lbUsed,neutral=true,true
-  vice.undo(p)
-  return
-  end
-  local jumpGroup=not held("RB") and ((lb and pad("DPAD_UP") or press(33)) and -1 or
-  (lb and pad("DPAD_DOWN") or press(34)) and 1)
-  if jumpGroup then
-  vice.lbUsed=true
-  vice.skipGroup(jumpGroup)
-  return
-  end
- end
- local helpChord=lb and pad("RS") and not held("RB") and not combo
- if helpChord or (pad("BACK") and not combo and not held("RS")) or press(112) then
-  if lb then vice.lbUsed=true end
-  vice.padCompare,original=false,false
-  vice.help=not vice.help
-  return
- end
- if vice.help and not resetAll then
-  if page()~=9 and page()~=10 and (page()~=5 or fit.enabled) and (pad("LS") or press(84)) then
-  resetSection(p)
-  note("Section reset")
-  elseif (pad("A") and not lb) or press(83) then customPreset(true)
-  elseif pad("X") or press(76) then
-  if customPreset(false) then
-   saveDelay=.45
-   forcePublish=true
-   fit.amounts,fit.batch=nil,nil
-   original=false
-  end
-  elseif direction~=0 then
-  if math.abs(direction)==2 then
-   vice.opacity=limit(vice.opacity-direction*.025,.65,1)
-  else
-   vice.scale=limit(vice.scale+direction*.05,.75,1.12)
-  end
-  store.put("vice_ui",string.format("%d,%d,%d",math.floor(vice.scale*100+.5),math.floor(vice.opacity*100+.5),vice.openKey))
-  end
-  return
- end
+if vice.manage then
+if vice.manage.entry.id~=actor or page()~=9 then vice.manage=nil return end
+vice.manageInput(pad,dt)
+return
+end
+if page()==9 and not vice.hidden and not vice.help and not original and not combo and not held("LB") and (pad("DPAD_RIGHT") or press(39) or press(77)) then
+local entry=vice.slots[actor][cursor-48]
+vice.manage={entry=entry,index=entry.raw and 1 or 3,mode="list"}
+vice.confirm,vice.lbDown,neutral=nil,false,true
+return
+end
+if vice.padCompare and not held("X") then vice.padCompare,original=false,false end
+if vice.hidden then
+if pad("BACK") or press(72) then vice.hidden=false neutral=true end
+vice.lbDown=false
+return
+end
+if not vice.help and not combo and ((held("LB") and pad("BACK")) or press(72)) then
+vice.hidden,vice.lbUsed,vice.lbDown=true,true,false
+vice.padCompare,original=false,false
+return
+end
+if cursor==48 and not skin.job and not vice.help and not original and not combo and not held("LB")
+and not held("RB") and (pad("LS") or press(84)) then
+skin.pin=actor
+skin.remaining=90
+skin.last,skin.status=nil,nil
+show=false
+stopCamera()
+return
+end
+local direction=readDirection(dt)
+local dirty=false
+local y=pad("Y")
+if direction~=0 or pad("RB") or held("LB") or pad("BACK") or y then vice.confirm=nil end
+local lb=held("LB")
+local backPage=vice.lbDown and not lb and not vice.lbUsed
+if lb and not vice.lbDown then vice.lbUsed=false end
+if lb and (combo or held("RB") or y or pad("A") or pad("X") or direction~=0 or pad("DPAD_LEFT") or pad("DPAD_RIGHT") or pad("LS")) then
+vice.lbUsed=true
+end
+vice.lbDown=lb
+local resetRequested=press(36)
+local resetAll=(y and lb) or (resetRequested and vice.time<vice.resetUntil)
+if resetRequested then
+vice.resetUntil=resetAll and 0 or vice.time+3
+end
+if not vice.help and not combo and not resetAll and not original then
+if (lb and pad("LS")) or (key(17)==1 and press(90)) then
+vice.lbUsed,neutral=true,true
+vice.undo(p)
+return
+end
+local jumpGroup=not held("RB") and ((lb and pad("DPAD_UP") or press(33)) and -1 or
+(lb and pad("DPAD_DOWN") or press(34)) and 1)
+if jumpGroup then
+vice.lbUsed=true
+vice.skipGroup(jumpGroup)
+return
+end
+end
+local helpChord=lb and pad("RS") and not held("RB") and not combo
+if helpChord or (pad("BACK") and not combo and not held("RS")) or press(112) then
+if lb then vice.lbUsed=true end
+vice.padCompare,original=false,false
+vice.help=not vice.help
+return
+end
+if vice.help and not resetAll then
+if page()~=9 and page()~=10 and (page()~=5 or fit.enabled) and (pad("LS") or press(84)) then
+resetSection(p)
+note("Section reset")
+elseif (pad("A") and not lb) or press(83) then customPreset(true)
+elseif pad("X") or press(76) then
+if customPreset(false) then
+saveDelay=.45
+forcePublish=true
+fit.amounts,fit.batch=nil,nil
+original=false
+end
+elseif direction~=0 then
+if math.abs(direction)==2 then
+vice.opacity=limit(vice.opacity-direction*.025,.65,1)
+else
+vice.scale=limit(vice.scale+direction*.05,.75,1.12)
+end
+store.put("vice_ui",string.format("%d,%d,%d",math.floor(vice.scale*100+.5),math.floor(vice.opacity*100+.5),vice.openKey))
+end
+return
+end
 
- if previous==0 then vice.gesture=nil end
- if resetAll then vice.history=nil
- elseif not original and (vice.numericRow() or cursor==1 or cursor==2 or cursor==31 or cursor==54) then
-  local reset=y or press(46)
-  local jump=lb and vice.numericRow() and (pad("DPAD_LEFT") or pad("DPAD_RIGHT"))
-  if reset or jump or (math.abs(direction)==1 and (not vice.gesture or
-  vice.gesture~=cursor or vice.gestureDir~=direction)) then
-  vice.capture()
-  vice.gesture,vice.gestureDir=cursor,direction
-  end
- end
- if not resetAll and (y or press(46)) and vice.numericRow() then
-  local value,unit=nil,"%"
-  if cursor==24 then
-  demo.speed=100
-  value=100
-  elseif cursor>=32 then
-  changePhys(0)
-  value=profiles[actor].phys[cursor-30]
-  elseif cursor>=25 then
-  fitChange(p,cursor-24,0)
-  value=0
-  if cursor>25 then unit=" mm" end
-  else
-  resetOne()
-  value=v[cursor-2]
-  end
-  if cursor<=22 or cursor>=32 then
-  forcePublish,saveDelay=true,.45
-  fit.amounts,fit.batch=nil,nil
-  end
-  neutral,original,vice.padCompare=true,false,false
-  tryOn.notice,tryOn.timer="Reset to "..value..unit,1.25
-  return
- end
- if page()==4 and not resetAll and not lb and not held("RB") and not original then
-  local reset=y or press(46)
-  if reset or math.abs(direction)==1 then
-  local group=demo.clips[demo.choice].group
-  local choice=demo.choice
-  if cursor==55 then
-   local target=reset and 1 or (group-1+direction)%#demo.groups+1
-   choice=demo.savedClips[target] or (target-1)*4+1
-  elseif cursor==23 then
-   choice=(group-1)*4+1+(reset and 0 or (demo.choice-1+direction)%4)
-   demo.savedClips[group]=choice
-  else
-   demo.speed=reset and 100 or stepSlider(demo.speed,direction*5,50,150)
-  end
-  if choice~=demo.choice then demo.stop() demo.choice=choice end
-  if reset then neutral=true end
-  return
-  end
-  if pad("A") or press(13) then if demo.live then demo.stop() else demo.playDance(p) end return end
- end
- if page()==5 and not lb and not held("RB") and not original and not resetAll
- and not y and (pad("A") or press(13)) then
-  fit.enable(not fit.enabled)
-  cursor=25
-  neutral=true
-  return
- end
- if cursor==48 and not lb and not held("RB") and not original and not resetAll and
- (pad("A") or press(13)) then skin.start(p) return end
- local jump=lb and not resetAll and not original and not combo and not held("RB") and
-  vice.numericRow() and (pad("DPAD_LEFT") and -1 or pad("DPAD_RIGHT") and 1)
- if jump then
-  vice.lbUsed,neutral=true,true
-  if cursor==24 then
-  demo.speed=jump<0 and 50 or 150
-  elseif cursor>=32 then
-  changePhys(jump,true)
-  dirty=true
-  elseif cursor>=25 then
-  fitChange(p,cursor-24,jump,true)
-  else
-  adjust(jump,true)
-  dirty=true
-  end
- elseif resetAll then
-  vice.help,vice.padCompare,vice.resetUntil=false,false,0
-  if tryOn.active then restoreLook() end
-  demo.stop()
-  if actor==1 then
-  fit.enable(false)
-  fit.epoch=fit.epoch+1
-  store.put("fitEpoch1",tostring(fit.epoch))
-  for i=1,6 do sessionLevels[i]=0 end
-  end
-  profiles[actor].fullBody=1
-  store.put("fullBody"..actor,"1")
-  preset(1,true)
-  physique(actor,1)
-  local refresh=skin.choice[actor]~=1 or skin.job~=nil or skin.requested
-  if skin.job then skin.finish(nil) end
-  skin.select(1)
-  if refresh then skin.start(p,nil,true) end
-  skin.last,skin.status=nil,nil
-  saveDelay=nil
-  save()
-  flushFit()
-  last=""
-  dirty,neutral,original=true,true,false
-  note(next(store.pending) and "Reset save pending" or refresh and "Native body / refreshing Surface" or "Native body")
- elseif page()==1 and ((held("LB") and pad("X")) or press(85)) then
-  if tryOn.active then restoreLook() else note("Already in original outfit") end
- elseif page()==1 and not original and not combo and not held("RB") and ((held("LB") and pad("A")) or (key(16)==1 and press(84))) then
-  changeLook(p,true)
- elseif page()==1 and not original and ((cursor<=2 and held("LB") and pad("DPAD_LEFT")) or (key(16)==1 and press(76))) then
-  changeLook(p,false)
-  neutral=true
- elseif page()==9 and not lb and not combo and (pad("LS") or press(83)) then
-  customPreset(true,cursor-48)
- elseif page()==9 and not lb and not combo and (pad("A") or press(13)) then
-  if customPreset(false,cursor-48) then
-  dirty,neutral,original=true,true,false
-  end
- elseif press(13) and cursor<49 then focusPresets()
- elseif not combo and (backPage or (pad("RB") and not held("LB")) or press(9)) then
-  local backward=backPage or (press(9) and key(16)==1)
-  vice.visits[actor][category[page()]]=cursor
-  turnPage(backward and -1 or 1)
-  if backward then cursor=firstRow[page()] end
-  previous,timer,neutral=0,0,true
- elseif page()==1 and not original and not combo and not held("LB") and (pad("LS") or press(84)) then
-  changeLook(p,false)
- elseif page()==4 and (y or press(46) or math.abs(direction)==1) then return
- elseif page()==5 and not fit.enabled and (direction~=0 or y or press(46)) then
-  return
- elseif fit.enabled and (pad("LS") or press(84)) and not original and page()==5 then
-  fitClear()
- elseif cursor==54 and ((y and not resetRequested) or press(46) or (math.abs(direction)==1 and not original)) then
-  local reset=y or press(46)
-  dirty=vice.selectFullBody(reset and 0 or direction)
-  original=false
- elseif cursor<49 and ((y and not resetRequested) or press(46)) then if cursor>30 then dirty=true changePhys(0) elseif cursor>24 then fitChange(p,cursor-24,0) else dirty=true resetOne() end neutral=true original=false
- elseif press(66) then original=not original vice.padCompare=false neutral=true
- elseif pad("X") and not held("LB") then vice.padCompare=true original=true neutral=true
- elseif math.abs(direction)==2 then
-  local d=direction/2
-  local tab=page()
-  if tab==4 then
-  if d>0 then cursor=cursor==55 and 23 or 24
-  else cursor=cursor==24 and 23 or 55 end
-  else cursor=limit(cursor+d,firstRow[tab],finalRow[tab]) end
- elseif cursor<49 and direction~=0 and not original then if cursor>30 then dirty=true changePhys(direction) elseif cursor>24 then fitChange(p,cursor-24,direction) else
-  dirty=true
-  adjust(direction)
-  end
- end
- if dirty and (cursor~=48 or resetAll) then
-  if not resetAll then saveDelay=.45 end
-  forcePublish=true
-  fit.amounts,fit.batch=nil,nil
- end
+if previous==0 then vice.gesture=nil end
+if resetAll then vice.history=nil
+elseif not original and (vice.numericRow() or cursor==1 or cursor==2 or cursor==31 or cursor==54) then
+local reset=y or press(46)
+local jump=lb and vice.numericRow() and (pad("DPAD_LEFT") or pad("DPAD_RIGHT"))
+if reset or jump or (math.abs(direction)==1 and (not vice.gesture or
+vice.gesture~=cursor or vice.gestureDir~=direction)) then
+vice.capture()
+vice.gesture,vice.gestureDir=cursor,direction
+end
+end
+if not resetAll and (y or press(46)) and vice.numericRow() then
+local value,unit=nil,"%"
+if cursor==24 then
+demo.speed=100
+value=100
+elseif cursor>=32 then
+changePhys(0)
+value=profiles[actor].phys[cursor-30]
+elseif cursor>=25 then
+fitChange(p,cursor-24,0)
+value=0
+if cursor>25 then unit=" mm" end
+else
+resetOne()
+value=v[cursor-2]
+end
+if cursor<=22 or cursor>=32 then
+forcePublish,saveDelay=true,.45
+fit.amounts,fit.batch=nil,nil
+end
+neutral,original,vice.padCompare=true,false,false
+tryOn.notice,tryOn.timer="Reset to "..value..unit,1.25
+return
+end
+if page()==4 and not resetAll and not lb and not held("RB") and not original then
+local reset=y or press(46)
+if reset or math.abs(direction)==1 then
+local group=demo.clips[demo.choice].group
+local choice=demo.choice
+if cursor==55 then
+local target=reset and 1 or (group-1+direction)%#demo.groups+1
+choice=demo.savedClips[target] or (target-1)*4+1
+elseif cursor==23 then
+choice=(group-1)*4+1+(reset and 0 or (demo.choice-1+direction)%4)
+demo.savedClips[group]=choice
+else
+demo.speed=reset and 100 or stepSlider(demo.speed,direction*5,50,150)
+end
+if choice~=demo.choice then demo.stop() demo.choice=choice end
+if reset then neutral=true end
+return
+end
+if pad("A") or press(13) then if demo.live then demo.stop() else demo.playDance(p) end return end
+end
+if page()==5 and not lb and not held("RB") and not original and not resetAll
+and not y and (pad("A") or press(13)) then
+fit.enable(not fit.enabled)
+cursor=25
+neutral=true
+return
+end
+if cursor==48 and not lb and not held("RB") and not original and not resetAll and
+(pad("A") or press(13)) then skin.start(p) return end
+local jump=lb and not resetAll and not original and not combo and not held("RB") and
+vice.numericRow() and (pad("DPAD_LEFT") and -1 or pad("DPAD_RIGHT") and 1)
+if jump then
+vice.lbUsed,neutral=true,true
+if cursor==24 then
+demo.speed=jump<0 and 50 or 150
+elseif cursor>=32 then
+changePhys(jump,true)
+dirty=true
+elseif cursor>=25 then
+fitChange(p,cursor-24,jump,true)
+else
+adjust(jump,true)
+dirty=true
+end
+elseif resetAll then
+vice.help,vice.padCompare,vice.resetUntil=false,false,0
+if tryOn.active then restoreLook() end
+demo.stop()
+if actor==1 then
+fit.enable(false)
+fit.epoch=fit.epoch+1
+store.put("fitEpoch1",tostring(fit.epoch))
+for i=1,6 do sessionLevels[i]=0 end
+end
+profiles[actor].fullBody=1
+store.put("fullBody"..actor,"1")
+preset(1,true)
+physique(actor,1)
+local refresh=skin.choice[actor]~=1 or skin.job~=nil or skin.requested
+if skin.job then skin.finish(nil) end
+skin.select(1)
+if refresh then skin.start(p,nil,true) end
+skin.last,skin.status=nil,nil
+saveDelay=nil
+save()
+flushFit()
+last=""
+dirty,neutral,original=true,true,false
+note(next(store.pending) and "Reset save pending" or refresh and "Native body / refreshing Surface" or "Native body")
+elseif page()==1 and ((held("LB") and pad("X")) or press(85)) then
+if tryOn.active then restoreLook() else note("Already in original outfit") end
+elseif page()==1 and not original and not combo and not held("RB") and ((held("LB") and pad("A")) or (key(16)==1 and press(84))) then
+changeLook(p,true)
+elseif page()==1 and not original and ((cursor<=2 and held("LB") and pad("DPAD_LEFT")) or (key(16)==1 and press(76))) then
+changeLook(p,false)
+neutral=true
+elseif page()==9 and not lb and not combo and (pad("LS") or press(83)) then
+customPreset(true,cursor-48)
+elseif page()==9 and not lb and not combo and (pad("A") or press(13)) then
+if customPreset(false,cursor-48) then
+dirty,neutral,original=true,true,false
+end
+elseif press(13) and cursor<49 then focusPresets()
+elseif not combo and (backPage or (pad("RB") and not held("LB")) or press(9)) then
+local backward=backPage or (press(9) and key(16)==1)
+vice.visits[actor][category[page()]]=cursor
+turnPage(backward and -1 or 1)
+if backward then cursor=firstRow[page()] end
+previous,timer,neutral=0,0,true
+elseif page()==1 and not original and not combo and not held("LB") and (pad("LS") or press(84)) then
+changeLook(p,false)
+elseif page()==4 and (y or press(46) or math.abs(direction)==1) then return
+elseif page()==5 and not fit.enabled and (direction~=0 or y or press(46)) then
+return
+elseif fit.enabled and (pad("LS") or press(84)) and not original and page()==5 then
+fitClear()
+elseif (cursor==54) and ((y and not resetRequested) or press(46) or (math.abs(direction)==1 and not original)) then
+local reset=y or press(46)
+dirty=vice.selectFullBody(reset and 0 or direction)
+original=false
+elseif cursor<49 and ((y and not resetRequested) or press(46)) then if cursor>30 then dirty=true changePhys(0) elseif cursor>24 then fitChange(p,cursor-24,0) else dirty=true resetOne() end neutral=true original=false
+elseif press(66) then original=not original vice.padCompare=false neutral=true
+elseif pad("X") and not held("LB") then vice.padCompare=true original=true neutral=true
+elseif math.abs(direction)==2 then
+local d=direction/2
+local tab=page()
+if tab==4 then
+if d>0 then cursor=cursor==55 and 23 or 24
+else cursor=cursor==24 and 23 or 55 end
+else cursor=limit(cursor+d,firstRow[tab],finalRow[tab]) end
+elseif cursor<49 and direction~=0 and not original then if cursor>30 then dirty=true changePhys(direction) elseif cursor>24 then fitChange(p,cursor-24,direction) else
+dirty=true
+adjust(direction)
+end
+end
+if dirty and (cursor~=48 or resetAll) then
+if not resetAll then saveDelay=.45 end
+forcePublish=true
+fit.amounts,fit.batch=nil,nil
+end
 end
 function skin.matches(h,p,model,strict)
 if type(h)~="string" or #h~=16 or h==p or not vise.native.handle_valid(h) then return false end
@@ -1981,31 +2026,31 @@ if type(m)~="string" then return false end
 m=string.upper(m)
 if m~=model and not (not strict and actor==1 and (m=="0X6B13B6B43F959856" or m=="0XA6B910D64A400959")) then return false end
 return call("ENTITY::DOES_ENTITY_EXIST","h->b",h)==true
- and call("ENTITY::IS_ENTITY_ON_SCREEN","h->b",h)==true
- and call("ENTITY::IS_ENTITY_VISIBLE","h->b",h)==true
+and call("ENTITY::IS_ENTITY_ON_SCREEN","h->b",h)==true
+and call("ENTITY::IS_ENTITY_VISIBLE","h->b",h)==true
 end
 function skin.probe(p,strict)
 local gameplay=call("CAMERA::IS_GAMEPLAY_CAM_RENDERING","->b")
 if gameplay~=false and (gameplay~=true or call("ENTITY::IS_ENTITY_VISIBLE","h->b",p)~=false
- or call("CAMERA::IS_FIRST_PERSON_CAMERA_ACTIVE","->b")~=false) then return end
+or call("CAMERA::IS_FIRST_PERSON_CAMERA_ACTIVE","->b")~=false) then return end
 if call("ANIMSCENE::_IS_CUTSCENE_PLAYING","->b")~=false then return end
 local model=call("ENTITY::GET_ENTITY_MODEL","h->u64",p)
 if type(model)~="string" or model:match("^0[xX]0+$") then return end
 model=string.upper(model)
 if strict and model~=vice.npc.model then return end
 if strict and vice.npc.candidate then
- local h=vice.npc.candidate
- if skin.matches(h,p,model,true) then return h end
- return
+local h=vice.npc.candidate
+if skin.matches(h,p,model,true) then return h end
+return
 end
 if skin.candidate then
- if call("ENTITY::DOES_ENTITY_EXIST","h->b",skin.candidate)==true and skin.matches(skin.candidate,p,model) then return skin.candidate end
- return
+if call("ENTITY::DOES_ENTITY_EXIST","h->b",skin.candidate)==true and skin.matches(skin.candidate,p,model) then return skin.candidate end
+return
 end
 local x,y,z=call("CAMERA::GET_FINAL_RENDERED_CAM_COORD","->v3")
 if type(x)=="number" and type(y)=="number" and type(z)=="number" then
- local h=call("VISE::_POOL_FIND_NEAREST","i32,f32,f32,f32,f32,h->h",0,x,y,z,4.5,p)
- if skin.matches(h,p,model,strict) then return h end
+local h=call("VISE::_POOL_FIND_NEAREST","i32,f32,f32,f32,f32,h->h",0,x,y,z,4.5,p)
+if skin.matches(h,p,model,strict) then return h end
 end
 local count=call("VISE::_POOL_SNAPSHOT","i32->i32",0)
 if type(count)~="number" or count<=0 then return end
@@ -2013,8 +2058,8 @@ local first=(skin.poolIndex or 0)%count
 local stop=math.min(first+12,count)
 skin.poolIndex=stop%count
 for i=first,stop-1 do
- local h=call("VISE::_POOL_SNAPSHOT_AT","i32,i32->h",0,i)
- if skin.matches(h,p,model,strict) then return h end
+local h=call("VISE::_POOL_SNAPSHOT_AT","i32,i32->h",0,i)
+if skin.matches(h,p,model,strict) then return h end
 end
 return nil,true
 end
@@ -2024,40 +2069,44 @@ skin.sent,skin.candidate,skin.payload,skin.scan=false,nil,nil,0
 end
 function skin.watchCopy(p,dt)
 if show or not lastAny or lastOff or writeFailed or camera or rendering or pendingStop or tryOn.active
- or not vise.events or not vise.events.emit then
- if skin.candidate then skin.releaseCopy() end
- return
+or not vise.events or not vise.events.emit then
+if skin.candidate then skin.releaseCopy() end
+return
 end
 skin.scan=(skin.scan or 0)-dt
 if skin.scan>0.000001 then return end
 local ok,h,scanning=pcall(skin.probe,p)
 if not ok or not h then
- if skin.candidate then skin.releaseCopy() end
- skin.scan=ok and (scanning and .25 or .5) or 3
- return
+if skin.candidate then skin.releaseCopy() end
+skin.scan=ok and (scanning and .25 or .5) or 3
+return
 end
 if h~=skin.candidate then
- skin.releaseCopy()
- skin.candidate=h
- skin.payload=tostring(actor)..h:gsub(".",function(b) return string.format("%02x",string.byte(b)) end)
+skin.releaseCopy()
+skin.candidate=h
+skin.payload=tostring(actor)..h:gsub(".",function(b) return string.format("%02x",string.byte(b)) end)
 else
- local sent,result=pcall(vise.events.emit,"fitlab.wardrobe.copy.v1",skin.payload)
- skin.sent=sent and result~=false
+local sent,result=pcall(vise.events.emit,"fitlab.wardrobe.copy.v1",skin.payload)
+skin.sent=sent and result~=false
 end
 skin.scan=.25
 end
 if vise.events and vise.events.on then
+pcall(vise.events.on,"fitlab.body.ready.v1",function(state)
+controls.bodyWait=nil
+controls.bodyIssue=state==2 and "Body plugin / unsupported game build" or state==3 and "Body plugin / game controls unavailable" or nil
+end)
 pcall(vise.events.on,"fitlab.pad.kind.v1",function(k)
- if k==0 or k==2 or k==5 or k==6 then controls.sdl=k end
+if k==0 or k==2 or k==5 or k==6 then controls.sdl=k end
 end)
 pcall(vise.events.on,"fitlab.pause.open.v1",function(value)
- if value==1 and not show and not vice.resumeWait then
-  vice.pauseKeyboard=false
-  vice.resumeWait=15
-  controls.sdl=nil
-  if controls.mode==0 and vise.events.emit then pcall(vise.events.emit,"fitlab.pad.query.v1",2) end
-  vice.resumeAt=nil
- end
+if value==1 and not show and not vice.resumeWait then
+vice.pauseKeyboard=false
+vice.resumeWait=15
+controls.sdl=nil
+if controls.mode==0 and vise.events.emit then pcall(vise.events.emit,"fitlab.pad.query.v1",2) end
+vice.resumeAt=nil
+end
 end)
 end
 function vice.resumeRequested(dt,held)
@@ -2066,9 +2115,9 @@ if vice.resumeWait<=0 or show then vice.resumeWait=nil return false end
 if not vise.native.available() then return false end
 local ok,now=pcall(call,"MISC::GET_GAME_TIMER","->i32")
 if not ok or type(now)~="number" then
- vice.resumeWait=nil
- vise.log("Fit Lab: game timer unavailable, use shortcut")
- return false
+vice.resumeWait=nil
+vise.log("Fit Lab: game timer unavailable, use shortcut")
+return false
 end
 if not vice.atlas and not vice.pauseKeyboard and controls.mode~=3 then vice.fetchIcons() end
 if not vice.resumeAt or now<vice.resumeAt then vice.resumeAt=now end
@@ -2083,36 +2132,36 @@ if ok and controls.modes[tonumber(m)] then controls.mode=tonumber(m)-1 end
 end
 function controls.updateGuide()
 if press(114) then
- controls.mode=(controls.mode+1)%4
- controls.padPoll=nil
- store.put("guideMode",tostring(controls.mode+1))
- note("Prompts / "..controls.modes[controls.mode+1])
+controls.mode=(controls.mode+1)%4
+controls.padPoll=nil
+store.put("guideMode",tostring(controls.mode+1))
+note("Prompts / "..controls.modes[controls.mode+1])
 end
 for _,k in ipairs(controls.guideKeys) do if controls.key(k) then break end end
 if controls.keyFrame==controls.frame then
- gamepad=false
- controls.grace=vice.time+.30
+gamepad=false
+controls.grace=vice.time+.30
 elseif controls.edge or controls.motionFrame==controls.frame or (vice.time>=controls.grace and controls.padFrame==controls.frame) then gamepad=true end
 if controls.mode~=0 then gamepad=controls.mode~=3 end
 if not gamepad then ps=false return end
 if controls.mode==0 and vise.events and vise.events.emit then
- local now=vice.time
- if not controls.padPoll or now>=controls.padPoll or ((controls.edge or controls.motionFrame==controls.frame) and now>=controls.fastPoll) then
-  local initial=not controls.padPoll
-  controls.padPoll,controls.fastPoll=now+1,now+.12
-  pcall(vise.events.emit,"fitlab.pad.query.v1",initial and 2 or 1)
- end
+local now=vice.time
+if not controls.padPoll or now>=controls.padPoll or ((controls.edge or controls.motionFrame==controls.frame) and now>=controls.fastPoll) then
+local initial=not controls.padPoll
+controls.padPoll,controls.fastPoll=now+1,now+.12
+pcall(vise.events.emit,"fitlab.pad.query.v1",initial and 2 or 1)
+end
 end
 local family=vise.input.pad_type and vise.input.pad_type() or "none"
 local sdk=controls.mode==0 and controls.sdl
 if sdk==6 then family="dualsense" elseif sdk==5 then family="dualshock" elseif sdk==2 and family=="none" then family="xbox" end
 if family=="none" and controls.mode==0 then gamepad,ps=false,false return end
 if controls.family~=family or not controls.nextName or vice.time>=controls.nextName then
- controls.family,controls.nextName=family,vice.time+2
- local name=vise.input.pad_name and vise.input.pad_name() or ""
- name=string.lower(name)
- controls.sony=name:find("dualsense",1,true) or name:find("dualshock",1,true) or name:find("playstation",1,true) or name:find("ps5",1,true) or name:find("ps4",1,true)
- controls.ds4=name:find("dualshock",1,true) or name:find("ps4",1,true)
+controls.family,controls.nextName=family,vice.time+2
+local name=vise.input.pad_name and vise.input.pad_name() or ""
+name=string.lower(name)
+controls.sony=name:find("dualsense",1,true) or name:find("dualshock",1,true) or name:find("playstation",1,true) or name:find("ps5",1,true) or name:find("ps4",1,true)
+controls.ds4=name:find("dualshock",1,true) or name:find("ps4",1,true)
 end
 ps=controls.mode==1 or (controls.mode==0 and (family=="dualsense" or family=="dualshock" or controls.sony~=nil))
 vice.share=family=="dualshock" or (family~="dualsense" and controls.ds4)
@@ -2123,43 +2172,46 @@ vice.npc={groups={{"Glutes","glute"},{"Thighs","thigh"},{"Calves","calf"},{"Uppe
 do
 local n=vice.npc
 n.saved={{},{},{}}
+for _,label in ipairs({"Hips","Waist","Abdomen","Upper back width","Outer hip width","Glute roundness","Glute projection","Cleavage","Bust lift","Bust roundness","Bust fullness","Torso bulk","Abs","Pecs","Back muscles","Waist muscle","Neck","Shoulders","Upper arm muscle","Biceps","Triceps","Forearm muscle","Hip muscle","Glute muscle","Quads","Calf muscle","Body fat"}) do
+n.groups[#n.groups+1]={label}
+end
+function n.expand(v)
+for i=#v+1,33 do v[i]=0 end
+return v
+end
+function n.raw(v)
+return table.concat(v,",",1,vice.shareKit.extra(v)=="" and 6 or 33)
+end
 local function readValues(key)
 local ok,s=pcall(vise.storage.get,key)
 if store.pending[key] then ok,s=true,store.pending[key] end
-if not ok or type(s)~="string" or #s>30 or s=="0,0,0,0,0,0" then return end
-local values={}
-for v in s:gmatch("[^,]+") do
- local x=tonumber(v)
- if not x or x%1~=0 or math.abs(x)>12 then return end
- values[#values+1]=x
-end
-if #values==6 and table.concat(values,",")==s then return values end
+if ok and s~="0,0,0,0,0,0" then return vice.shareKit.npcValues(s) end
 end
 if vise.storage.keys then
 local ok,keys=pcall(vise.storage.keys)
 if ok and type(keys)=="table" then
- for _,k in ipairs(keys) do
-  local id,m=k:match("^npc_scale1_([123])_(0X[%dA-F]+)$")
-  if id and #m<=18 and readValues(k) then
-  n.saved[tonumber(id)][m]=true
-  started=true
-  end
- end
+for _,k in ipairs(keys) do
+local id,m=k:match("^npc_scale1_([123])_(0X[%dA-F]+)$")
+if id and #m<=18 and readValues(k) then
+n.saved[tonumber(id)][m]=true
+started=true
+end
+end
 end
 end
 local function remove(which)
 local s=n[which]
 if s then
- n.clear(s)
- n[which]=nil
+n.clear(s)
+n[which]=nil
 end
 end
 local function directPartner(hash)
 if call("PLAYER::_GET_PARTNER_PLAYER_CHARACTER_HASH","->u32")~=hash then return end
 local h=call("PLAYER::_GET_PARTNER_PED","->h")
 if h and vise.native.handle_valid(h) and call("ENTITY::DOES_ENTITY_EXIST","h->b",h)==true then
- local m=call("ENTITY::GET_ENTITY_MODEL","h->u64",h)
- if type(m)=="string" then return h,m:upper() end
+local m=call("ENTITY::GET_ENTITY_MODEL","h->u64",h)
+if type(m)=="string" then return h,m:upper() end
 end
 end
 local function partnerPed(id,selected)
@@ -2177,9 +2229,9 @@ end
 function n.partner(p,id,dt)
 local other=id and id<3 and 3-id
 if not p or not other or not next(n.saved[other]) then
- remove("peer")
- n.peerWait=nil
- return
+remove("peer")
+n.peerWait=nil
+return
 end
 if n.peer and (n.peer.id~=other or n.peer.p==p) then remove("peer") n.peerWait=nil end
 n.peerWait=(n.peerWait or 0)-dt
@@ -2189,11 +2241,11 @@ local ok,h,m=pcall(partnerPed,other,p)
 if not ok or not h or h==p or not n.saved[other][m] then remove("peer") return end
 if n.preview and h==n.preview.p then remove("preview") end
 if not n.peer or n.peer.p~=h or n.peer.model~=m then
- remove("peer")
- local values=readValues("npc_scale1_"..other.."_"..m)
- if not values then return end
- n.peer={id=other,p=h,model=m,values=values}
- n.scan(n.peer)
+remove("peer")
+local values=readValues("npc_scale1_"..other.."_"..m)
+if not values then return end
+n.peer={id=other,p=h,model=m,values=values}
+n.scan(n.peer)
 end
 local s=n.peer
 if s.rescanAt and vice.time>=s.rescanAt then n.scan(s) end
@@ -2209,7 +2261,7 @@ local function wardrobe()
 local h=skin.probe(n.p,true)
 if not h or (n.peer and h==n.peer.p) then return end
 if n.id==3 then
- if h==partnerPed(1) or h==partnerPed(2) then return end
+if h==partnerPed(1) or h==partnerPed(2) then return end
 elseif (not n.peer or n.peer.id~=3-n.id) and h==partnerPed(3-n.id) then return end
 local x,y,z=call("CAMERA::GET_FINAL_RENDERED_CAM_COORD","->v3")
 local a,b,c=call("ENTITY::GET_ENTITY_COORDS","h,b->v3",h,true)
@@ -2217,26 +2269,26 @@ if (x-a)^2+(y-b)^2+(z-c)^2<=4.5^2 then return h end
 end
 function n.watch(dt)
 if show or not n.batch or camera or rendering or pendingStop then
- if n.candidate or n.preview then n.stopPreview() end
- return
+if n.candidate or n.preview then n.stopPreview() end
+return
 end
 n.copyWait=(n.copyWait or 0)-dt
 if n.copyWait>.000001 then return end
 local ok,h=pcall(wardrobe)
 if not ok or not h then
- n.stopPreview()
- n.copyWait=ok and .5 or 2
- return
+n.stopPreview()
+n.copyWait=ok and .5 or 2
+return
 end
 n.copyWait=.10
 if h~=n.candidate then
- remove("preview")
- n.candidate=h
- return
+remove("preview")
+n.candidate=h
+return
 end
 if not n.preview then
- n.preview={p=h,values=n.values}
- n.scan(n.preview)
+n.preview={p=h,values=n.values}
+n.scan(n.preview)
 end
 if n.preview.rescanAt and vice.time>=n.preview.rescanAt then n.scan(n.preview) end
 n.preview.delay=0
@@ -2246,21 +2298,38 @@ end
 
 function n.save()
 if n.dirty then
- local raw=table.concat(n.values,",")
- store.put(n.key,raw)
- n.saved[n.id][n.model]=raw~="0,0,0,0,0,0" or nil
- n.dirty=nil
+local raw=n.raw(n.values)
+store.put(n.key,raw)
+n.saved[n.id][n.model]=raw~="0,0,0,0,0,0" or nil
+n.dirty=nil
 end
 end
 function n.clear(ctx)
 local n=ctx or n
 if n.batch then
- for _,r in ipairs(n.batch) do pcall(vise.anim.pose.clear,n.p,r.bone) end
- n.batch=nil
+for _,r in ipairs(n.batch) do pcall(vise.anim.pose.clear,n.p,r.bone) end
+n.batch=nil
 end
+end
+function n.send()
+if not n.addr then return end
+local v=n.values
+local s=n.compare and "MMMMMM" or string.char(77+v[1],77+v[2],77+v[3],77+v[4],77+v[5],77+v[6])
+if not n.compare then s=s..vice.shareKit.extra(v) end
+pcall(vise.events.emit,"fitlab.npc.body.v1",n.addr..s)
+n.due=s~="MMMMMM" and vice.time+1 or nil
+end
+if vise.events and vise.events.on then
+pcall(vise.events.on,"fitlab.npc.mask.v1",function(s)
+if not n.addr or type(s)~="string" or s:sub(1,17)~=n.addr:sub(33)..":" then return end
+local m=tonumber(s:sub(18))
+if m and m>=0 and m%1==0 and m<8589934592 and m~=n.mask then n.mask=m n.changed=true end
+end)
 end
 function n.leave()
 if not n.p then return end
+if n.addr then pcall(vise.events.emit,"fitlab.npc.body.v1",0) end
+n.addr,n.due,n.mask,n.changed,n.list,n.test=nil,nil,nil,nil,nil,nil
 n.slot,n.slots,n.confirm,vice.manage=nil,nil,nil,nil
 tryOn.timer=0
 n.save()
@@ -2273,32 +2342,39 @@ last,forcePublish="",true
 end
 function n.scan(ctx)
 local n=ctx or n
+local prev=n.list and n.list[n.selected]
 n.list,n.selected,n.problem={},1,nil
 n.checkOpen=not ctx and not show
 local api=vise.anim and vise.anim.pose
-if not (api and api.set_many and api.clear) then n.problem="VISE pose controls unavailable" return end
+local pose=api and api.set_many and api.clear
 local used={}
 for i,g in ipairs(vice.npc.groups) do
- local l,r="skel_l_"..g[2],"skel_r_"..g[2]
- local a,b=bone(n.p,l),bone(n.p,r)
- local paired=a and b and a~=b and not used[a] and not used[b]
- if not a and not b and (show or n.values[i]~=0) then
-  local ok,accepted=pcall(api.set_many,n.p,{{bone=l,scale=0},{bone=r,scale=0}},{weight=0,ttl=1,additive=true})
-  if ok and accepted==true then paired,a,b=true,l,r end
- end
- if paired then
-  used[a],used[b]=true,true
-  n.list[#n.list+1]={index=i,label=g[1],l=l,r=r}
- end
+if n.mask and math.floor(n.mask/2^(i-1))%2==1 then
+n.list[#n.list+1]={index=i,label=g[1],native=true}
+elseif pose and i<=6 then
+local l,r="skel_l_"..g[2],"skel_r_"..g[2]
+local a,b=bone(n.p,l),bone(n.p,r)
+local paired=a and b and a~=b and not used[a] and not used[b]
+if (not a or not b) and (show or n.values[i]~=0) then
+local ok,accepted=pcall(api.set_many,n.p,{{bone=l,scale=0},{bone=r,scale=0}},{weight=0,ttl=1,additive=true})
+if ok and accepted==true then paired,a,b=true,l,r end
 end
-if #n.list==6 then n.checkOpen=nil end
+if paired then
+used[a],used[b]=true,true
+n.list[#n.list+1]={index=i,label=g[1],l=l,r=r,parent=type(a)=="number" and a or nil}
+end
+end
+end
+if prev then for k,r in ipairs(n.list) do if r.index==prev.index then n.selected=k end end end
+if #n.list>=6 then n.checkOpen=nil end
 n.rescanAt=nil
 for i,v in ipairs(n.values) do
- if v~=0 then
-  local found=false
-  for _,r in ipairs(n.list) do if r.index==i then found=true break end end
-  if not found then n.rescanAt=vice.time+2 break end
- end
+if ctx and i>6 then break end
+if v~=0 then
+local found=false
+for _,r in ipairs(n.list) do if r.index==i then found=true break end end
+if not found then n.rescanAt=vice.time+2 break end
+end
 end
 n.rebuild=true
 end
@@ -2320,7 +2396,10 @@ skin.last,skin.requested,skin.wait=nil,nil,0
 publish(0,true,true,true)
 forcePublish=false
 n.p,n.model,n.id,n.key=p,model,id,"npc_scale1_"..id.."_"..model
-n.values,n.delay,n.retry=readValues(n.key) or {0,0,0,0,0,0},0,1
+n.values,n.delay,n.retry=n.expand(readValues(n.key) or {}),0,1
+if type(p)=="string" and #p==16 and vise.events and vise.events.emit then
+n.addr=p:gsub(".",function(b)return string.format("%02x",b:byte()) end)..string.rep("0",18-#model)..model:sub(3)
+end
 n.retryCount=0
 camState.npc,framed,neutral,failed=true,nil,true,false
 n.scan()
@@ -2328,27 +2407,27 @@ end
 function n.apply(dt,ctx)
 local n=ctx or n
 if n.rebuild then
- local old=n.batch
- n.batch=nil
- n.rebuild,n.delay=nil,0
- if n.compare then n.batch=old vice.npc.clear(n) return end
- local batch={}
- for _,r in ipairs(n.list) do
-  local v=n.values[r.index]
-  if v~=0 then
-  local scale=v/100
-  batch[#batch+1]={bone=r.l,scale=scale}
-  batch[#batch+1]={bone=r.r,scale=scale}
-  end
- end
- if old then
-  local kept={}
-  for _,r in ipairs(batch) do kept[r.bone]=true end
-  for _,r in ipairs(old) do
-  if not kept[r.bone] then pcall(vise.anim.pose.clear,n.p,r.bone) end
-  end
- end
- if #batch>0 then n.batch=batch end
+local old=n.batch
+n.batch=nil
+n.rebuild,n.delay=nil,0
+if n.compare then n.batch=old vice.npc.clear(n) return end
+local batch={}
+for _,r in ipairs(n.list) do
+local v=n.values[r.index]
+if v~=0 and not r.native then
+local scale=v/100
+batch[#batch+1]={bone=r.l,scale=scale}
+batch[#batch+1]={bone=r.r,scale=scale}
+end
+end
+if old then
+local kept={}
+for _,r in ipairs(batch) do kept[r.bone]=true end
+for _,r in ipairs(old) do
+if not kept[r.bone] then pcall(vise.anim.pose.clear,n.p,r.bone) end
+end
+end
+if #batch>0 then n.batch=batch end
 end
 if not n.batch then return end
 n.delay=n.delay-dt
@@ -2363,120 +2442,142 @@ tryOn.timer=0
 if n.slots then return end
 n.slots={}
 for i=1,5 do
- local key="npc_slot1_"..n.id.."_"..n.model.."_"..i
- local ok,raw=pcall(vise.storage.get,key)
- local e={id=n.id,model=n.model,key=key,number=i,raw=store.pending[key] or (ok and type(raw)=="string" and raw~="" and raw or nil)}
- local has,name=pcall(vise.storage.get,key.."_name")
- name=store.pending[key.."_name"] or (has and name)
- e.name=type(name)=="string" and #name<=16 and name:match("^[A-Z0-9 %-]*$") or ""
- vice.describe(e)
- n.slots[i]=e
+local key="npc_slot1_"..n.id.."_"..n.model.."_"..i
+local ok,raw=pcall(vise.storage.get,key)
+local e={id=n.id,model=n.model,key=key,number=i,raw=store.pending[key] or (ok and type(raw)=="string" and raw~="" and raw or nil)}
+local has,name=pcall(vise.storage.get,key.."_name")
+name=store.pending[key.."_name"] or (has and name)
+e.name=type(name)=="string" and #name<=16 and name:match("^[A-Z0-9 %-]*$") or ""
+vice.describe(e)
+n.slots[i]=e
 end
 end
 function n.slotInput(dt)
 local pad=controls.pad
 if vice.manage then vice.manageInput(pad,dt) return end
 if pad("B") or press(27) or pad("LB") or pad("RB") or press(9) then
- n.slot,n.confirm,neutral=nil,nil,true
- return
+n.slot,n.confirm,neutral=nil,nil,true
+return
 end
 local d=readDirection(dt)
 local e=n.slots[n.slot]
 if math.abs(d)==2 then
- n.slot=(n.slot-1+d/2)%5+1
- n.confirm=nil
- tryOn.timer=0
+n.slot=(n.slot-1+d/2)%5+1
+n.confirm=nil
+tryOn.timer=0
 elseif pad("DPAD_RIGHT") or press(39) or press(77) then
- n.confirm,neutral=nil,true
- vice.manage={entry=e,index=e.raw and 1 or 3,mode="list"}
+n.confirm,neutral=nil,true
+vice.manage={entry=e,index=e.raw and 1 or 3,mode="list"}
 elseif pad("LS") or press(83) then
- if store.pending[e.key] then note("Wait for pending save") return end
- if e.raw and (n.confirm~=e or vice.time>=n.untilSave) then
-  n.confirm,n.untilSave=e,vice.time+3
-  note("Save again to replace NPC slot "..n.slot)
-  return
- end
- n.confirm=nil
- e.raw=table.concat(n.values,",")
- store.put(e.key,e.raw)
- vice.describe(e)
- note(store.pending[e.key] and "Save pending" or "Saved NPC slot "..n.slot)
-elseif pad("A") or press(13) then
- n.confirm=nil
- local v=vice.shareKit.npcValues(e.raw)
- if not v then note(e.raw and "Invalid preset" or "Empty slot") return end
- n.values,n.dirty,n.retry,n.retryCount=v,true,1,0
- n.scan()
- n.save()
- note(n.rescanAt and "Some regions unavailable" or "Selected NPC slot "..n.slot)
+if store.pending[e.key] then note("Wait for pending save") return end
+if e.raw and (n.confirm~=e or vice.time>=n.untilSave) then
+n.confirm,n.untilSave=e,vice.time+3
+note("Save again to replace NPC slot "..n.slot)
+return
 end
+n.confirm=nil
+e.raw=n.raw(n.values)
+store.put(e.key,e.raw)
+vice.describe(e)
+note(store.pending[e.key] and "Save pending" or "Saved NPC slot "..n.slot)
+elseif pad("A") or press(13) then
+n.confirm=nil
+local v=vice.shareKit.npcValues(e.raw)
+if not v then note(e.raw and "Invalid preset" or "Empty slot") return end
+n.values,n.dirty,n.retry,n.retryCount=n.expand(v),true,1,0
+n.scan()
+n.save()
+note(n.rescanAt and "Some regions unavailable" or "Selected NPC slot "..n.slot)
+end
+end
+n.ends={[2]="calf",[3]="foot",[4]="forearm",[5]="hand"}
+function n.measure(r)
+if not r.parent then return end
+local child=bone(n.p,"skel_l_"..n.ends[r.index])
+if child then return radius(n.p,{index=r.parent,anchor=child}) end
 end
 function n.tick(p,id,model,dt)
 tryOn.timer=math.max(0,tryOn.timer-dt)
 if n.p~=p or n.model~=model or n.id~=id then n.enter(p,id,model) end
 unavailable=false
-if show and n.checkOpen then n.scan() end
+if n.changed or show and n.checkOpen then n.changed=nil n.scan() end
 if writeFailed then publish(dt,true,false,true) end
 if n.retry<=0 and n.rescanAt and vice.time>=n.rescanAt then
- n.scan()
- if n.rescanAt then n.rescanAt=vice.time+5 end
+n.scan()
+if n.rescanAt then n.rescanAt=vice.time+5 end
 end
 if n.retry>0 then
- n.retry=n.retry-dt
- if n.retry<=0 then
-  local missing=n.problem~=nil or #n.list==0
-  for i,v in ipairs(n.values) do
-  if v~=0 then
-   local found=false
-   for _,r in ipairs(n.list) do if r.index==i then found=true break end end
-   if not found then missing=true end
-  end
-  end
-  if missing then
-  n.scan()
-  n.retryCount=n.retryCount+1
-  n.retry=n.retryCount<4 and 1 or 0
-  end
- end
+n.retry=n.retry-dt
+if n.retry<=0 then
+local missing=n.problem~=nil or #n.list==0
+for i,v in ipairs(n.values) do
+if v~=0 then
+local found=false
+for _,r in ipairs(n.list) do if r.index==i then found=true break end end
+if not found then missing=true end
+end
+end
+if missing then
+n.scan()
+n.retryCount=n.retryCount+1
+n.retry=n.retryCount<4 and 1 or 0
+end
+end
 end
 if show and blocked(p) then show=false stopCamera() end
 if not show then n.slot,n.confirm,vice.manage=nil,nil,nil end
 local compare=show and not n.slot and (controls.held("X") or key(66)==1)
 if n.compare~=compare then n.compare=compare n.rebuild=true end
 if show then
- guardMenu()
- if n.slot then n.slotInput(dt)
- elseif not compare and (controls.pad("RB") or press(9)) then n.openSlots()
- else
- local d=readDirection(dt)
- local y=controls.pad("Y")
- local lb=controls.held("LB")
- local r=n.list[n.selected]
- if not compare then
-  if (lb and y) or press(36) then
-  for i=1,6 do n.values[i]=0 end
-  n.dirty,n.rebuild,n.problem,n.rescanAt=true,true,nil,nil
-  elseif controls.pad("A") or press(13) then n.scan()
-  elseif r and math.abs(d)==2 then n.selected=(n.selected-1+d/2)%#n.list+1
-  elseif r and (y or press(46) or math.abs(d)==1) then
-  local i=r.index
-  n.values[i]=(y or press(46)) and 0 or stepSlider(n.values[i],d,-12,12,lb)
-  n.dirty,n.rebuild=true,true
-  end
- end
- end
- camState.scroll=0
- if not pendingStop and not pcall(orbitTick,p,dt) then stopCamera() failed=true end
- controls.updateGuide()
+guardMenu()
+if n.slot then n.slotInput(dt)
+elseif not compare and (controls.pad("RB") or press(9)) then n.openSlots()
+else
+local d=readDirection(dt)
+local y=controls.pad("Y")
+local lb=controls.held("LB")
+local r=n.list[n.selected]
+if not compare then
+if (lb and y) or press(36) then
+for i=1,33 do n.values[i]=0 end
+n.dirty,n.rebuild,n.problem,n.rescanAt=true,true,nil,nil
+n.test=nil for _,row in ipairs(n.list) do row.status=nil end
+elseif controls.pad("A") or press(13) then n.scan()
+elseif r and math.abs(d)==2 then n.selected=(n.selected-1+d/2)%#n.list+1
+elseif r and (y or press(46) or math.abs(d)==1) then
+local i=r.index
+n.test=nil r.status=nil
+if not r.native and n.ends[i] then
+if n.values[i]==0 then r.base=n.measure(r) end
+if r.base then n.test={r,vice.time+.35} end
+end
+local cap=vice.shareKit.cap(i)
+n.values[i]=(y or press(46)) and 0 or stepSlider(n.values[i],d*(i<=6 and 1 or 2),-cap,cap,lb)
+n.dirty,n.rebuild=true,true
+end
+end
+end
+camState.scroll=0
+if not pendingStop and not pcall(orbitTick,p,dt) then stopCamera() failed=true end
+controls.updateGuide()
 else n.save() end
+if n.rebuild or n.due and vice.time>=n.due then n.send() end
 n.apply(dt)
+if n.test and vice.time>=n.test[2] then
+local r=n.test[1]
+n.test=nil
+if show and not n.compare and not n.slot and r==n.list[n.selected] and math.abs(n.values[r.index])>=5 then
+local v=n.measure(r)
+if v then r.status=math.abs(v/r.base-1)<.015 and "No limb length change measured" or "Limb length changed / check width visually" end
+end
+end
 if n.problem and n.retry<=0 then
- if n.retryCount<4 then n.retry=1
- elseif not n.rescanAt and n.saved[id][model] then n.rescanAt=vice.time+5 end
+if n.retryCount<4 then n.retry=1
+elseif not n.rescanAt and n.saved[id][model] then n.rescanAt=vice.time+5 end
 end
 n.watch(dt)
 if not show and vice.progress<=0 and not n.batch and n.retry<=0 and not pendingStop and not writeFailed and not next(store.pending) then
- vice.sleeping,vice.watch=true,.625
+vice.sleeping,vice.watch=true,.625
 end
 end
 end
@@ -2491,92 +2592,96 @@ local combo=false -- set only by a resumed pause selection
 vice.time=vice.time+dt
 local keyboard=key(17)==1 and key(16)==1 and press(vice.openKey)
 if vice.resumeWait then
- if key(13)==1 or press(13) then vice.pauseKeyboard=true end
- if combo or keyboard then vice.resumeWait=nil
- elseif vice.resumeRequested(dt,held) then combo=true end
+if key(13)==1 or press(13) then vice.pauseKeyboard=true end
+if combo or keyboard then vice.resumeWait=nil
+elseif vice.resumeRequested(dt,held) then combo=true end
 end
 if skin.pin then
- skin.remaining=skin.remaining-dt
- if combo or keyboard or skin.remaining<=0 or skin.ready<=0 then
-  skin.pin=nil
-  skin.last=nil
-  vice.sleeping=false
- elseif owner and key(17)==1 and key(16)==1 then
-  local d=press(39) and 1 or press(37) and -1 or 0
-  if d~=0 then
-  local p,id=player()
-  if p and id==skin.pin then
-   skin.browse(id,(skin.browsed(id)-1+d)%skin.count(id)+1)
+skin.remaining=skin.remaining-dt
+if combo or keyboard or skin.remaining<=0 or skin.ready<=0 then
+skin.pin=nil
+skin.last=nil
+vice.sleeping=false
+elseif owner and key(17)==1 and key(16)==1 then
+local d=press(39) and 1 or press(37) and -1 or 0
+if d~=0 then
+local p,id=player()
+if p and id==skin.pin then
+skin.browse(id,(skin.browsed(id)-1+d)%skin.count(id)+1)
 
-  end
-  end
- end
+end
+end
+end
 end
 
 if combo or keyboard then
- vice.manage=nil
- show=not show
- if show then vice.hidden=false vice.gesture=nil original=false framed=nil vice.confirm=nil vice.help=false vice.resetUntil=0 vice.padCompare=false vice.lbDown=false vice.lbUsed=false end
- if show then
-  if combo then controls.padPoll,controls.fastPoll=vice.time+1,vice.time+.12
-  else controls.padPoll,controls.sdl=nil,nil end
- end
- gamepad=combo and not vice.pauseKeyboard
- vice.pauseKeyboard=false
- failed=false
- neutral=true
+vice.manage=nil
+show=not show
+if show then vice.hidden=false vice.gesture=nil original=false framed=nil vice.confirm=nil vice.help=false vice.resetUntil=0 vice.padCompare=false vice.lbDown=false vice.lbUsed=false end
+if show then
+if vise.events and vise.events.emit then
+controls.bodyWait,controls.bodyIssue=vice.time+2,nil
+pcall(vise.events.emit,"fitlab.body.v1",0)
+end
+if combo then controls.padPoll,controls.fastPoll=vice.time+1,vice.time+.12
+else controls.padPoll,controls.sdl=nil,nil end
+end
+gamepad=combo and not vice.pauseKeyboard
+vice.pauseKeyboard=false
+failed=false
+neutral=true
 elseif show and not vice.manage and not vice.npc.slot and (pad("B") or press(27)) then
- if vice.hidden then vice.hidden=false neutral=true elseif vice.help then vice.help=false else show=false end
+if vice.hidden then vice.hidden=false neutral=true elseif vice.help then vice.help=false else show=false end
 end
 if demo.live and (not show or vice.help) then demo.stop() end
 if not show and vice.sleeping and not skin.job and not vice.npc.peer then
- if not started then return end
- vice.watch=vice.watch-dt
- if vice.watch>0 then return end
- dt=.625-vice.watch
+if not started then return end
+vice.watch=vice.watch-dt
+if vice.watch>0 then return end
+dt=.625-vice.watch
 end
 vice.sleeping=false
 vice.progress=limit(vice.progress+dt*(show and 1/.18 or -1/.14),0,1)
 store.retry(dt)
 if fit.saveKey then
- fit.saveIn=fit.saveIn-dt
- if not show or fit.saveIn<=0 then flushFit() end
+fit.saveIn=fit.saveIn-dt
+if not show or fit.saveIn<=0 then flushFit() end
 end
 if saveDelay then
- saveDelay=saveDelay-dt
- if not show or saveDelay<=0 then flush() end
+saveDelay=saveDelay-dt
+if not show or saveDelay<=0 then flush() end
 end
 if not show then original=false vice.padCompare=false end
 if pendingStop or (not show and (camera or rendering)) then stopCamera() end
 if not started and not show and not writeFailed and not next(store.pending) then
- vice.sleeping=true
- return
+vice.sleeping=true
+return
 end
 if vice.npc.p and not show and not pendingStop and not writeFailed and not vice.npc.dirty and not vice.npc.compare then
- idleTime=idleTime+dt
- local wait=vice.npc.batch and vice.npc.delay or .20
- if vice.npc.peer then wait=math.min(wait,.12) end
- if idleTime+.000001<wait then return end
- dt=idleTime
+idleTime=idleTime+dt
+local wait=vice.npc.batch and vice.npc.delay or .20
+if vice.npc.peer then wait=math.min(wait,.12) end
+if idleTime+.000001<wait then return end
+dt=idleTime
 end
 if not vice.npc.p and vice.time>.5 and not skin.job and not tryOn.active and not show and (not lastOff or not owner) and not forcePublish and not writeFailed then
- local interval=vice.npc.peer and .12 or .25
- if fit.enabled and fit.list then interval=.043 end
- idleTime=idleTime+dt
- if idleTime+.000001<interval then return end
- dt=idleTime
+local interval=vice.npc.peer and .12 or .25
+if fit.enabled and fit.list then interval=.043 end
+idleTime=idleTime+dt
+if idleTime+.000001<interval then return end
+dt=idleTime
 end
 idleTime=0
 if not vise.native.available() then
- vice.npc.leave()
- vice.npc.partner(nil)
- if demo.live then demo.stop() end
- if skin.job then skin.finish("Game unavailable") end
- skin.releaseCopy()
- if owner then skin.pin=nil if fit.enabled then fitBind(nil,"") end owner=nil publish(0,true,true) end
- unavailable=true
- stopCamera()
- return
+vice.npc.leave()
+vice.npc.partner(nil)
+if demo.live then demo.stop() end
+if skin.job then skin.finish("Game unavailable") end
+skin.releaseCopy()
+if owner then skin.pin=nil if fit.enabled then fitBind(nil,"") end owner=nil publish(0,true,true) end
+unavailable=true
+stopCamera()
+return
 end
 if show then started=true end
 if not started then return end
@@ -2587,68 +2692,68 @@ vice.npc.partner(p,id,dt)
 if replacement then vice.npc.tick(p,id,replacement,dt) return end
 updateLook(p,dt)
 if owner~=p or (id and actor~=id) then
- vice.history,vice.hidden,vice.gesture=nil,false,nil
- if demo.live then demo.stop() end
- skin.releaseCopy()
- flush()
- if owner then
-  if fit.enabled then fitBind(nil,"") end
-  stopCamera()
- end
- owner=p
- vice.padCompare,original=false,false
- if id and id~=actor then
-  skin.pin=nil
-  vice.confirm=nil
-  vice.manage=nil
-  switch(id)
-  cursor=54
-  framed=nil
-  failed=false
-  previous,timer,neutral=0,0,true
-  log("Restored "..(id==1 and "Lucia" or "Jason").." preset "..builds[build][1])
- end
- last=""
- if not p and skin.pin then
-  publish(dt,true,true,true)
- else
-  publish(dt,not p,true)
- end
- forcePublish=true
+vice.history,vice.hidden,vice.gesture=nil,false,nil
+if demo.live then demo.stop() end
+skin.releaseCopy()
+flush()
+if owner then
+if fit.enabled then fitBind(nil,"") end
+stopCamera()
+end
+owner=p
+vice.padCompare,original=false,false
+if id and id~=actor then
+skin.pin=nil
+vice.confirm=nil
+vice.manage=nil
+switch(id)
+cursor=54
+framed=nil
+failed=false
+previous,timer,neutral=0,0,true
+log("Restored "..(id==1 and "Lucia" or "Jason").." preset "..builds[build][1])
+end
+last=""
+if not p and skin.pin then
+publish(dt,true,true,true)
+else
+publish(dt,not p,true)
+end
+forcePublish=true
 end
 unavailable=not p
 if not p and skin.job then skin.finish("Player unavailable") end
 if not p then vice.manage=nil forcePublish=false return end
 if show and blocked(p) then restoreLook() show=false original=false stopCamera() end
 if show then
- guardMenu()
- menuInput(p,dt,pad,held,combo)
- camState.scroll=gamepad and 0 or wheel("HUD_QUICK_SELECT_PREV_ITEM")-wheel("HUD_QUICK_SELECT_NEXT_ITEM")
- if not pendingStop then
-  local ok,err=pcall(orbitTick,p,dt)
-  if not ok then stopCamera() failed=true log("Camera error "..tostring(err)) end
- end
- if show then controls.updateGuide() end
+guardMenu()
+menuInput(p,dt,pad,held,combo)
+camState.scroll=gamepad and 0 or wheel("HUD_QUICK_SELECT_PREV_ITEM")-wheel("HUD_QUICK_SELECT_NEXT_ITEM")
+if not pendingStop then
+local ok,err=pcall(orbitTick,p,dt)
+if not ok then stopCamera() failed=true log("Camera error "..tostring(err)) end
+end
+if show then controls.updateGuide() end
 end
 if demo.live then
- local s=demo.live
- if not show or vice.help or original or page()~=4 or actor~=1 or p~=s.p then
-  demo.stop()
- elseif not pcall(demo.checkDance,s,dt) then demo.stop("Playback unavailable") end
+local s=demo.live
+if not show or vice.help or original or page()~=4 or actor~=1 or p~=s.p then
+demo.stop()
+elseif not pcall(demo.checkDance,s,dt) then demo.stop("Playback unavailable") end
 end
 if skin.job then
- local ok=pcall(skin.step,dt)
- if not ok then skin.finish("Refresh API unavailable") end
+local ok=pcall(skin.step,dt)
+if not ok then skin.finish("Refresh API unavailable") end
 end
 if fit.enabled and actor==1 then fitTick(p,dt,original) end
 publish(dt,original,forcePublish)
 if not show or skin.candidate then skin.watchCopy(p,dt) end
 forcePublish=false
 if not show and vice.progress<=0 and not lastAny and not lastOff and not writeFailed
- and not tryOn.active and not pendingStop and not camera and not rendering
- and not fit.list and not fit.saveKey and not saveDelay and not next(store.pending)
- and not skin.job and not skin.pin and skin.choice[actor]==1 then
- vice.sleeping,vice.watch=true,.625
+and not tryOn.active and not pendingStop and not camera and not rendering
+and not fit.list and not fit.saveKey and not saveDelay and not next(store.pending)
+and not skin.job and not skin.pin and skin.choice[actor]==1 then
+vice.sleeping,vice.watch=true,.625
 end
 end
 vise.on_tick(function(dt)
@@ -2683,8 +2788,8 @@ if not ui.load_font then return nil end
 local pixels=math.max(6,math.floor(size*scale+.5))
 local id=pixels+(display and 128 or 0)
 if not fonts[id] then
- local name=display and "BarlowCondensed-ExtraBoldItalic.ttf" or "BarlowCondensed-SemiBold.ttf"
- fonts[id]=ui.load_font(fontPath..name,pixels)
+local name=display and "BarlowCondensed-ExtraBoldItalic.ttf" or "BarlowCondensed-SemiBold.ttf"
+fonts[id]=ui.load_font(fontPath..name,pixels)
 end
 return fonts[id]
 end
@@ -2706,8 +2811,8 @@ local widths=vice.widths[id]
 if not widths then widths={} vice.widths[id]=widths end
 local w=widths[s]
 if not w and ui.measure_text then
- w=ui.measure_text(s,f)
- if w and w>0 then widths[s]=w end
+w=ui.measure_text(s,f)
+if w and w>0 then widths[s]=w end
 end
 return w
 end
@@ -2731,12 +2836,12 @@ local function selectedRow(i,y)
 if i~=(vice.npc.p and 100+vice.npc.selected or cursor) then return end
 local yNow=y
 if selection.page==vice.renderPage then
- if selection.cursor~=i then
-  selection.from,selection.to,selection.start=selection.lastY,y,vice.time
- end
- yNow=selection.from+(selection.to-selection.from)*ease(math.min(1,(vice.time-selection.start)/.10))
+if selection.cursor~=i then
+selection.from,selection.to,selection.start=selection.lastY,y,vice.time
+end
+yNow=selection.from+(selection.to-selection.from)*ease(math.min(1,(vice.time-selection.start)/.10))
 else
- selection.from,selection.to,selection.start=y,y,vice.time
+selection.from,selection.to,selection.start=y,y,vice.time
 end
 selection.page,selection.cursor,selection.lastY=vice.renderPage,i,yNow
 box(38,yNow-5,428,29,Theme.pink,5)
@@ -2754,24 +2859,24 @@ if not v then v={target,target,target,vice.time} sliderVisual[i]=v end
 local elapsed=vice.time-v[4]
 local shown=elapsed>=.08 and v[2] or v[1]+(v[2]-v[1])*ease(elapsed/.08)
 if target~=v[3] then
- if math.abs(target-v[3])>.9 then shown=target end
- v[1],v[2],v[3],v[4]=shown,target,target,vice.time
+if math.abs(target-v[3])>.9 then shown=target end
+v[1],v[2],v[3],v[4]=shown,target,target,vice.time
 end
 local zero=positive and 0 or .5
 local left,rightEdge=math.min(zero,shown),math.max(zero,shown)
 local x,w=50,397
 box(x,y+15,w,3,selected and muted or Theme.track,1)
 if rightEdge>left then
- box(x+w*left,y+15,w*(rightEdge-left),3,selected and Theme.ink or (shown<zero and Theme.negative or white),1)
+box(x+w*left,y+15,w*(rightEdge-left),3,selected and Theme.ink or (shown<zero and Theme.negative or white),1)
 end
 
 local base=i>=100 and 0 or vice.mark(i)
 if not positive and math.abs(shown-zero)*w>1 and (base~=0 or n==0) then
- box(x+w*.5-1,y+13,2,7,c,1)
+box(x+w*.5-1,y+13,2,7,c,1)
 end
 if base~=n then
- local pos=positive and base/cap or .5+base/cap*.5
- box(x+w*limit(pos,0,1)-1.5,y+11,3,11,selected and Theme.defaultDark or gold,1)
+local pos=positive and base/cap or .5+base/cap*.5
+box(x+w*limit(pos,0,1)-1.5,y+11,3,11,selected and Theme.defaultDark or gold,1)
 end
 box(x+w*shown-2,y+12,4,9,c,2)
 end
@@ -2781,13 +2886,13 @@ for i=1,#groups do vice.icons[i]=fontPath.."tab-"..(i-1)..".png" end
 for _,order in ipairs(pages) do
 local nav={main={},sub={}}
 for _,id in ipairs(order) do
- local group=category[id]
- if not nav.sub[group] then
-  nav.main[#nav.main+1]=group
-  nav.sub[group]={}
- end
- local list=nav.sub[group]
- list[#list+1]=id
+local group=category[id]
+if not nav.sub[group] then
+nav.main[#nav.main+1]=group
+nav.sub[group]={}
+end
+local list=nav.sub[group]
+list[#list+1]=id
 end
 vice.nav[order]=nav
 end
@@ -2802,22 +2907,22 @@ local nav=vice.nav[order]
 local group=category[tab]
 local cell=436/#nav.main
 for i,k in ipairs(nav.main) do
- local x=34+(i-1)*cell
- local cx=x+cell*.5
- local active=k==group
- local c=active and Theme.ink or muted
- if active then box(x+1,66,cell-2,58,white,5) end
- local drawn=ui.draw_image and ui.draw_image(vice.icons[k],offsetX+(cx-12)*scale,
-  offsetY+72*scale,24*scale,24*scale,c[1],c[2],c[3],opacity)
- vice.centerLabel(cx,(drawn==false or not ui.draw_image) and 86 or 98,groups[k],14,c)
+local x=34+(i-1)*cell
+local cx=x+cell*.5
+local active=k==group
+local c=active and Theme.ink or muted
+if active then box(x+1,66,cell-2,58,white,5) end
+local drawn=ui.draw_image and ui.draw_image(vice.icons[k],offsetX+(cx-12)*scale,
+offsetY+72*scale,24*scale,24*scale,c[1],c[2],c[3],opacity)
+vice.centerLabel(cx,(drawn==false or not ui.draw_image) and 86 or 98,groups[k],14,c)
 end
 rule(132)
 local list=nav.sub[group]
 local width=428/#list
 for i,id in ipairs(list) do
- local cx=38+(i-.5)*width
- vice.centerLabel(cx,141,tabNames[id],16,id==tab and white or muted)
- if id==tab then box(cx-34,165,68,2,Theme.rose,1) end
+local cx=38+(i-.5)*width
+vice.centerLabel(cx,141,tabNames[id],16,id==tab and white or muted)
+if id==tab then box(cx-34,165,68,2,Theme.rose,1) end
 end
 end
 local function header()
@@ -2836,16 +2941,16 @@ local ok,a,why=pcall(get)
 vice.loadingIcons=why=="building"
 vice.iconsAt=vice.time+(vice.loadingIcons and .08 or 10)
 if not ok or type(a)~="table" or type(a.icons)~="table" or
- type(a.width)~="number" or type(a.height)~="number" or a.width<=0 or a.height<=0 then return end
+type(a.width)~="number" or type(a.height)~="number" or a.width<=0 or a.height<=0 then return end
 local cache={}
 for name,r in pairs(a.icons) do
- if type(name)=="string" and name:sub(1,4)=="btn_" and type(r)=="table" then
-  local x,y,w,h=r[1],r[2],r[3],r[4]
-  if type(x)=="number" and type(y)=="number" and type(w)=="number" and type(h)=="number"
-  and w>0 and h>0 and x>=0 and y>=0 and x+w<=a.width and y+h<=a.height then
-  cache[name]={x/a.width,y/a.height,(x+w)/a.width,(y+h)/a.height,w,h}
-  end
- end
+if type(name)=="string" and name:sub(1,4)=="btn_" and type(r)=="table" then
+local x,y,w,h=r[1],r[2],r[3],r[4]
+if type(x)=="number" and type(y)=="number" and type(w)=="number" and type(h)=="number"
+and w>0 and h>0 and x>=0 and y>=0 and x+w<=a.width and y+h<=a.height then
+cache[name]={x/a.width,y/a.height,(x+w)/a.width,(y+h)/a.height,w,h}
+end
+end
 end
 if next(cache) then vice.atlas=cache vice.loadingIcons=false end
 end
@@ -2869,7 +2974,7 @@ if not r then return false end
 local factor=size*scale/math.max(r[5],r[6])
 local w,h=r[5]*factor,r[6]*factor
 local ok,drawn=pcall(ui.draw_game_atlas,offsetX+(x+size*.5)*scale-w*.5,offsetY+(y+size*.5)*scale-h*.5,
- w,h,r[1],r[2],r[3],r[4],1,1,1,opacity)
+w,h,r[1],r[2],r[3],r[4],1,1,1,opacity)
 return ok and drawn==true
 end
 function vice.key(x,y,k,size)
@@ -2895,74 +3000,74 @@ text(vice.key(x,y,glyph),y,label,white,17,true)
 end
 local function drawHelp()
 if vice.help then
- box(38,194,428,303,Theme.dark,7)
- text(51,203,"CONTROLS",white,27,true)
- if gamepad then
-  vice.action(51,244,"PAD","Up/down selects   Left/right adjusts")
-  text(vice.combo(51,272,"LB","RB","/"),272,"Previous / next page",white,17)
-  vice.action(51,300,"RS","Orbit")
-  text(vice.combo(155,300,"LT","RT","/"),300,"Zoom",white,17)
-  vice.action(313,300,"R3","Centre")
-  if page()~=9 and page()~=10 and (page()~=5 or fit.enabled) then vice.action(51,328,"L3","Reset section") end
-  text(51,356,"Full reset",muted,17)
-  text(vice.combo(223,356,"LB","Y"),356,"Native body",white,17)
-  footerButton(51,384,"A","Save slot 1")
-  footerButton(220,384,"X","Load slot 1")
-  text(51,412,ps and (vice.share and "L1 + L3   Undo       L1 + Share   Hide UI" or "L1 + L3   Undo       L1 + Create   Hide UI") or "LB + LS   Undo       LB + View   Hide UI",white,17,true)
- else
-  text(51,244,"Arrows   Select / adjust",white)
-  text(51,272,"Tab / Shift + Tab   Next / previous page",white)
-  text(51,300,"WASD   Orbit    + / -   Zoom    R   Centre",white)
-  if page()~=9 and page()~=10 and (page()~=5 or fit.enabled) then text(51,328,"T   Reset section",white) end
-  text(51,356,"Home twice   Native body",white)
-  text(51,384,"S   Save slot 1    L   Load slot 1",white)
-  text(51,412,"Ctrl + Z   Undo         H   Hide UI",muted)
- end 
- text(51,467,gamepad and (ps and "L1 + D-pad up/down   Jump category" or "LB + D-pad up/down   Jump category") or "Page Up / Down   Jump category",white,16)
- text(51,440,string.format("L/R   Scale %d%%    U/D   Opacity %d%%",vice.scale*100+.5,vice.opacity*100+.5),muted)
+box(38,194,428,303,Theme.dark,7)
+text(51,203,"CONTROLS",white,27,true)
+if gamepad then
+vice.action(51,244,"PAD","Up/down selects   Left/right adjusts")
+text(vice.combo(51,272,"LB","RB","/"),272,"Previous / next page",white,17)
+vice.action(51,300,"RS","Orbit")
+text(vice.combo(155,300,"LT","RT","/"),300,"Zoom",white,17)
+vice.action(313,300,"R3","Centre")
+if page()~=9 and page()~=10 and (page()~=5 or fit.enabled) then vice.action(51,328,"L3","Reset section") end
+text(51,356,"Full reset",muted,17)
+text(vice.combo(223,356,"LB","Y"),356,"Native body",white,17)
+footerButton(51,384,"A","Save slot 1")
+footerButton(220,384,"X","Load slot 1")
+text(51,412,ps and (vice.share and "L1 + L3   Undo       L1 + Share   Hide UI" or "L1 + L3   Undo       L1 + Create   Hide UI") or "LB + LS   Undo       LB + View   Hide UI",white,17,true)
+else
+text(51,244,"Arrows   Select / adjust",white)
+text(51,272,"Tab / Shift + Tab   Next / previous page",white)
+text(51,300,"WASD   Orbit    + / -   Zoom    R   Centre",white)
+if page()~=9 and page()~=10 and (page()~=5 or fit.enabled) then text(51,328,"T   Reset section",white) end
+text(51,356,"Home twice   Native body",white)
+text(51,384,"S   Save slot 1    L   Load slot 1",white)
+text(51,412,"Ctrl + Z   Undo         H   Hide UI",muted)
+end 
+text(51,467,gamepad and (ps and "L1 + D-pad up/down   Jump category" or "LB + D-pad up/down   Jump category") or "Page Up / Down   Jump category",white,16)
+text(51,440,string.format("L/R   Scale %d%%    U/D   Opacity %d%%",vice.scale*100+.5,vice.opacity*100+.5),muted)
 end
 end
 vice.closeLabel="CTRL + SHIFT + "..string.char(vice.openKey)
 local function drawFooter(tab,order,index,bottom)
 box(39,533,426,2,Theme.pink,1)
 if tab==5 and not fit.enabled and not vice.help then
- if gamepad then footerButton(48,547,"A","ENABLE") footerButton(333,547,"B","CLOSE")
- else text(47,548,"ENTER   ENABLE",white,17,true) text(333,548,vice.closeLabel,white,17,true) end
+if gamepad then footerButton(48,547,"A","ENABLE") footerButton(333,547,"B","CLOSE")
+else text(47,548,"ENTER   ENABLE",white,17,true) text(333,548,vice.closeLabel,white,17,true) end
 elseif gamepad then
- text(vice.key(48,547,"X"),547,vice.help and "LOAD" or "COMPARE",white,15,true)
- if not vice.help and tab~=9 then footerButton(191,547,"Y",tab==8 and "SELECT NATIVE" or "RESET ROW") end
- footerButton(333,547,"B",vice.help and "BACK" or "CLOSE")
+text(vice.key(48,547,"X"),547,vice.help and "LOAD" or "COMPARE",white,15,true)
+if not vice.help and tab~=9 then footerButton(191,547,"Y",tab==8 and "SELECT NATIVE" or "RESET ROW") end
+footerButton(333,547,"B",vice.help and "BACK" or "CLOSE")
 else
- text(47,548,vice.help and "L   LOAD CUSTOM" or "B   COMPARE",white,17,true)
- text(192,548,(vice.help or tab==9) and "HOME x2   NATIVE" or tab==8 and "DEL   NATIVE" or "DELETE   RESET",white,17,true)
- text(333,548,vice.help and "F1   BACK" or vice.closeLabel,white,17,true)
+text(47,548,vice.help and "L   LOAD CUSTOM" or "B   COMPARE",white,17,true)
+text(192,548,(vice.help or tab==9) and "HOME x2   NATIVE" or tab==8 and "DEL   NATIVE" or "DELETE   RESET",white,17,true)
+text(333,548,vice.help and "F1   BACK" or vice.closeLabel,white,17,true)
 end
 if not vice.help then
- if gamepad then text(vice.combo(202,614,"LB","Y"),616,"NATIVE BODY",muted,15,true)
- elseif tab~=9 then text(202,616,"HOME x2   NATIVE BODY",white,15,true) end
+if gamepad then text(vice.combo(202,614,"LB","Y"),616,"NATIVE BODY",muted,15,true)
+elseif tab~=9 then text(202,616,"HOME x2   NATIVE BODY",white,15,true) end
 end
 rule(580)
 local px=47
 if gamepad then
- px=vice.combo(px,586,"LB","RB","/")
- text(vice.combo(323,586,"LB","R3"),587,"HELP",muted,16,true)
- if vice.help then vice.action(232,615,"VIEW","ALT HELP",muted,16,true) end
+px=vice.combo(px,586,"LB","RB","/")
+text(vice.combo(323,586,"LB","R3"),587,"HELP",muted,16,true)
+if vice.help then vice.action(232,615,"VIEW","ALT HELP",muted,16,true) end
 else right(454,587,"F1  HELP",white,15,true) end
 text(px,587,(gamepad and "" or "TAB  ").."PAGE  "..index.."/"..#order.."   "..tabNames[tab]:upper(),gamepad and muted or white,15,true) 
 if vice.help then
- if gamepad then footerButton(47,615,"A","SAVE SLOT 1") else text(47,617,"S   SAVE SLOT 1",white,15,true) end
+if gamepad then footerButton(47,615,"A","SAVE SLOT 1") else text(47,617,"S   SAVE SLOT 1",white,15,true) end
 elseif tab==5 and fit.enabled then
- if gamepad then vice.action(47,615,"L3","RECHECK FIT",gold,16,true) else text(47,617,"T  RECHECK FIT",white,15,true) end
+if gamepad then vice.action(47,615,"L3","RECHECK FIT",gold,16,true) else text(47,617,"T  RECHECK FIT",white,15,true) end
 end
-right(454,bottom-19,"SDL LAB",muted,13,true)
+right(454,bottom-19,"DETAIL LAB",muted,13,true)
 end
 function vice.outfitButtons()
 if gamepad then
- text(vice.combo(48,405,"LB","A"),405,"Save current fitting outfit",white,17,true)
- text(vice.combo(48,453,"LB","X"),453,"Restore outfit",white,17,true) 
+text(vice.combo(48,405,"LB","A"),405,"Save current fitting outfit",white,17,true)
+text(vice.combo(48,453,"LB","X"),453,"Restore outfit",white,17,true) 
 else
- text(48,406,bind("LB + A","L1 + Cross","Shift + T").."   Save current fitting outfit",muted)
- text(48,454,bind("LB + X","L1 + Square","U").."   Restore outfit",tryOn.active and mint or muted)
+text(48,406,bind("LB + A","L1 + Cross","Shift + T").."   Save current fitting outfit",muted)
+text(48,454,bind("LB + X","L1 + Square","U").."   Restore outfit",tryOn.active and mint or muted)
 end
 end
 function vice.npc.draw()
@@ -2970,38 +3075,42 @@ local n=vice.npc
 box(24,0,456,590,Theme.background,4,.94)
 box(24,0,456,58,Theme.panel,2)
 text(44,4,"FIT LAB",white,39,true)
-right(456,10,"NPC  /  LAB",gold,19,true)
+right(456,10,n.model=="0X95460BFDB3907738" and "MANDY" or n.model=="0X63073D1EE4A0783A" and "VICKI" or "NPC  /  LAB",gold,19,true)
 box(24,56,456,2,Theme.rose)
 if n.slot then
- text(46,79,"NPC PRESETS",white,24,true)
- right(450,84,n.model:sub(-8),muted,15)
- if vice.manage then vice.drawManage() return end
- text(46,119,n.id==1 and "Lucia replacement" or n.id==2 and "Jason replacement" or "Custom player model",muted,17)
- text(46,160,gamepad and "D-pad right   Rename / share / import" or "M   Rename / share / import",gold,17,true)
- rule(195)
- vice.drawSlots(n.slots,n.slot)
- text(47,531,tryOn.timer>0 and tryOn.notice or bind("B","Circle","Esc").."   Back to sliders",mint,17)
- return
-end
-text(46,79,"MODEL PROPORTIONS",white,24,true)
+text(46,79,"NPC PRESETS",white,24,true)
 right(450,84,n.model:sub(-8),muted,15)
+if vice.manage then vice.drawManage() return end
+text(46,119,n.id==1 and "Lucia replacement" or n.id==2 and "Jason replacement" or "Custom player model",muted,17)
+text(46,160,gamepad and "D-pad right   Rename / share / import" or "M   Rename / share / import",gold,17,true)
+rule(195)
+vice.drawSlots(n.slots,n.slot)
+text(47,531,tryOn.timer>0 and tryOn.notice or bind("B","Circle","Esc").."   Back to sliders",mint,17)
+return
+end
+local selected=n.list[n.selected]
+local group=selected and selected.index or 1
+text(46,79,group<=6 and "MODEL PROPORTIONS" or group<=13 and "BODY SHAPE" or group<=18 and "TORSO" or "MUSCLE & FAT",white,24,true)
+right(450,84,(selected and n.selected or 0).."/"..#n.list.."   "..n.model:sub(-8),muted,15)
 text(46,116,bind("RB","R1","Tab").."   NPC presets    /    Native skin     F2   Auto",white,17,true)
 vice.renderPage=11
-for i,r in ipairs(n.list) do
- local value=n.values[r.index]
- slider(100+i,156+(i-1)*43,r.label,value,12,false,string.format("%+d%%",value))
+local first=math.min(math.max(1,n.selected-2),math.max(1,#n.list-5))
+for i=first,math.min(first+5,#n.list) do
+local r=n.list[i]
+local value=n.values[r.index]
+slider(100+i,156+(i-first)*43,r.label,value,vice.shareKit.cap(r.index),false,string.format("%+d%%",value))
 end
-if #n.list==0 then text(46,184,"No matching bone pairs detected",muted,19) end
+if #n.list==0 then text(46,184,"No compatible controls detected",muted,19) end
 rule(416)
-text(46,433,store.pending[n.key] and "Save pending" or n.problem or n.compare and "Comparing with native model" or "Scale depends on model and animation support",gold,16)
+text(46,433,store.pending[n.key] and "Save pending" or n.problem or n.compare and "Comparing with native model" or (n.list[n.selected] and (n.list[n.selected].status or n.list[n.selected].native and "Native shape control") or "Skeleton / effect depends on animation"),gold,16)
 if gamepad then
- footerButton(47,475,"X","Compare")
- footerButton(195,475,"Y","Reset")
- footerButton(344,475,"B","Close")
- text(47,522,ps and "L1 + Triangle   Reset model      Cross   Rescan" or "LB + Y   Reset model       A   Rescan",white,16)
+footerButton(47,475,"X","Compare")
+footerButton(195,475,"Y","Reset")
+footerButton(344,475,"B","Close")
+text(47,522,ps and "L1 + Triangle   Reset model      Cross   Rescan" or "LB + Y   Reset model       A   Rescan",white,16)
 else
- text(47,475,"Hold B   Compare     Delete   Reset     Esc   Close",white,16)
- text(47,522,"Home   Reset model      Enter   Rescan",white,16)
+text(47,475,"Hold B   Compare     Delete   Reset     Esc   Close",white,16)
+text(47,522,"Home   Reset model      Enter   Rescan",white,16)
 end
 end
 
@@ -3014,114 +3123,116 @@ text(46,156,title,white,25,true)
 right(451,162,(e.model and "NPC" or actor==1 and "LUCIA" or "JASON").." / 0"..e.number,gold,16,true)
 rule(195)
 if m.mode=="list" then
- text(49,209,e.name~="" and e.name or e.title,white,22,true)
- text(49,239,e.detail,muted,17)
- for i,s in ipairs(kit.actions) do
-  local y=289+(i-1)*52
-  local selected=m.index==i
-  box(40,y,424,44,selected and Theme.pink or Theme.panel,6)
-  text(55,y+9,s,selected and Theme.ink or white,19,true)
- end
- text(49,458,"Share the saved look. Names stay local.",muted,17)
+text(49,209,e.name~="" and e.name or e.title,white,22,true)
+text(49,239,e.detail,muted,17)
+for i,s in ipairs(kit.actions) do
+local y=289+(i-1)*52
+local selected=m.index==i
+box(40,y,424,44,selected and Theme.pink or Theme.panel,6)
+text(55,y+9,s,selected and Theme.ink or white,19,true)
+end
+text(49,458,"Share the saved look. Names stay local.",muted,17)
 elseif m.mode=="confirm" then
- text(49,230,"INCOMING LOOK",muted,16,true)
- if e.model then
-  local values=kit.npcValues(m.raw)
-  for i,g in ipairs(vice.npc.groups) do
-  local x=49+((i-1)%2)*203
-  local y=264+math.floor((i-1)/2)*29
-  text(x,y,g[1],white,17,true)
-  right(x+175,y,string.format("%+d%%",values[i]),gold,17,true)
-  end
- else
-  text(49,265,m.preview.title,white,23,true)
-  text(49,302,m.preview.detail,gold,19,true)
- end
- text(49,370,e.raw and "Replace this slot and its name?" or "Save to this empty slot?",white,19,true)
- text(49,412,"Choose Load after importing to apply it.",muted,17)
+text(49,230,"INCOMING LOOK",muted,16,true)
+if e.model then
+local values=kit.npcValues(m.raw)
+if #values>6 then text(49,342,"Includes detailed NPC settings",gold,15) end
+for i=1,6 do
+local g=vice.npc.groups[i]
+local x=49+((i-1)%2)*203
+local y=264+math.floor((i-1)/2)*29
+text(x,y,g[1],white,17,true)
+right(x+175,y,string.format("%+d%%",values[i]),gold,17,true)
+end
 else
- local s=m.code and m.mode=="export" and m.code or m.value
- if m.mode=="name" then
-  text(50,232,s=="" and "Automatic name" or s,white,23,true)
-  text(50,276,"Up to 16 characters. Clear for automatic.",muted,16)
- else
-  kit.lines(m,s)
-  local start=editing and math.max(1,math.ceil(#s/20)-3) or 1
-  for i=start,math.ceil(#s/20) do
-  local line=m.lines[i]
-  text(42,207+(i-start)*(editing and 23 or 32),line,white,editing and 17 or 21,true)
-  end
-  if editing then
-  if gamepad then vice.action(48,302,"L3","Paste code",gold,17,true)
-  else text(48,302,"Ctrl + V   Paste code",white,17,true) end
-  right(450,302,#s.." characters",muted,15)
-  else
-  if gamepad then vice.action(48,457,"L3","Copy code",gold,18,true)
-  else text(48,457,"Ctrl + C   Copy code",white,18,true) end
-  right(450,457,#s.." characters",muted,16)
-  end
- end
- if editing then
-  local chars=m.mode=="name" and kit.names or kit.alpha
-  for i=1,#chars do
-  local x,y=48+((i-1)%8)*52,330+math.floor((i-1)/8)*31
-  local ch=chars:sub(i,i)
-  if i==m.pos then box(x,y,43,28,Theme.pink,4) end
-  text(x+13,y+2,ch==" " and "_" or ch,i==m.pos and Theme.ink or white,18,true)
-  end
- end
+text(49,265,m.preview.title,white,23,true)
+text(49,302,m.preview.detail,gold,19,true)
+end
+text(49,370,e.raw and "Replace this slot and its name?" or "Save to this empty slot?",white,19,true)
+text(49,412,"Choose Load after importing to apply it.",muted,17)
+else
+local s=m.code and m.mode=="export" and m.code or m.value
+if m.mode=="name" then
+text(50,232,s=="" and "Automatic name" or s,white,23,true)
+text(50,276,"Up to 16 characters. Clear for automatic.",muted,16)
+else
+kit.lines(m,s)
+local start=editing and math.max(1,math.ceil(#s/20)-3) or 1
+for i=start,math.ceil(#s/20) do
+local line=m.lines[i]
+text(42,207+(i-start)*(editing and 23 or 32),line,white,editing and 17 or 21,true)
+end
+if editing then
+if gamepad then vice.action(48,302,"L3","Paste code",gold,17,true)
+else text(48,302,"Ctrl + V   Paste code",white,17,true) end
+right(450,302,#s.." characters",muted,15)
+else
+if gamepad then vice.action(48,457,"L3","Copy code",gold,18,true)
+else text(48,457,"Ctrl + C   Copy code",white,18,true) end
+right(450,457,#s.." characters",muted,16)
+end
+end
+if editing then
+local chars=m.mode=="name" and kit.names or kit.alpha
+for i=1,#chars do
+local x,y=48+((i-1)%8)*52,330+math.floor((i-1)/8)*31
+local ch=chars:sub(i,i)
+if i==m.pos then box(x,y,43,28,Theme.pink,4) end
+text(x+13,y+2,ch==" " and "_" or ch,i==m.pos and Theme.ink or white,18,true)
+end
+end
 end
 if m.error then text(49,495,m.error,gold,17,true) end
 rule(532)
 local action=editing and "Add" or m.mode=="confirm" and "Import" or m.mode=="export" and "Done" or "Select"
 if gamepad then
- footerButton(47,552,"A",action)
- if editing then footerButton(142,552,"X","Erase") footerButton(251,552,"Y",m.mode=="name" and "Save" or "Check") end
- footerButton(373,552,"B","Back")
+footerButton(47,552,"A",action)
+if editing then footerButton(142,552,"X","Erase") footerButton(251,552,"Y",m.mode=="name" and "Save" or "Check") end
+footerButton(373,552,"B","Back")
 else
- text(47,552,editing and "Type   /   Backspace   /   Enter to confirm   /   Esc" or "Enter   "..action.."       Esc   Back",white,16,true)
+text(47,552,editing and "Type   /   Backspace   /   Enter to confirm   /   Esc" or "Enter   "..action.."       Esc   Back",white,16,true)
 end
 end
 
 function vice.drawSlots(list,selected)
- for i,entry in ipairs(list or vice.slots[actor]) do
-  local y=242+(i-1)*47
-  local active=selected==i or (not selected and cursor==48+i)
-  box(39,y-4,426,40,active and Theme.pink or Theme.panel,6)
-  text(49,y+4,"0"..i,active and Theme.ink or gold,18,true)
-  text(85,y+(entry.name~="" and -3 or 4),entry.name~="" and entry.name or entry.title,active and Theme.ink or white,16,true)
-  if entry.name~="" then text(85,y+15,entry.title,active and Theme.ink or muted,14) end
-  right(450,y+(entry.name~="" and 15 or 4),store.pending[entry.key] and "Save pending" or entry.detail,active and Theme.ink or muted,15)
- end
- if gamepad then
-  footerButton(47,475,"A","Load")
-  vice.action(175,475,"L3","Save current look",gold,17,true)
- else text(47,475,bind("A","Cross","Enter").."   Load      "..bind("LS","L3","S").."   Save current look",white,17,true) end
+for i,entry in ipairs(list or vice.slots[actor]) do
+local y=242+(i-1)*47
+local active=selected==i or (not selected and cursor==48+i)
+box(39,y-4,426,40,active and Theme.pink or Theme.panel,6)
+text(49,y+4,"0"..i,active and Theme.ink or gold,18,true)
+text(85,y+(entry.name~="" and -3 or 4),entry.name~="" and entry.name or entry.title,active and Theme.ink or white,16,true)
+if entry.name~="" then text(85,y+15,entry.title,active and Theme.ink or muted,14) end
+right(450,y+(entry.name~="" and 15 or 4),store.pending[entry.key] and "Save pending" or entry.detail,active and Theme.ink or muted,15)
+end
+if gamepad then
+footerButton(47,475,"A","Load")
+vice.action(175,475,"L3","Save current look",gold,17,true)
+else text(47,475,bind("A","Cross","Enter").."   Load      "..bind("LS","L3","S").."   Save current look",white,17,true) end
 end
 function vice.drawFullBody()
-local i=profiles[actor].fullBody or 1
-local entry=vice.fullBodies[i]
+local i=vice.activePair()
+local entry=profiles[actor].pairs[i]
 local body,muscle=vice.fullBodyIndices(entry)
 local title=vice.fullBodyMatches(body,muscle) and entry[1] or "Custom"
 box(39,246,426,46,Theme.pink,6)
 text(57,254,"< "..title:upper().." >",Theme.ink,26,true)
 local mix=profiles[actor].phys[1]
-text(49,327,"SHAPE    "..builds[build][1]..(vice.matchesShape(build) and "" or "  (edited)"),white,19,true)
-text(49,370,"MUSCLE   "..mixes[mix][1]..(vice.matchesMuscle(mix) and "" or "  (edited)"),white,19,true)
-text(49,436,title=="Custom" and "Cycle from "..entry[1].." with left / right" or "Fine-tune on the Shape and Muscle pages.",muted)
+text(49,351,"SHAPE    "..builds[build][1]..(vice.matchesShape(build) and "" or "  (edited)"),white,19,true)
+text(49,385,"MUSCLE   "..mixes[mix][1]..(vice.matchesMuscle(mix) and "" or "  (edited)"),white,19,true)
+text(49,436,"Fine-tune on the Shape and Muscle pages.",muted)
 end
 function vice.rowIndicator(tab)
 local label
 if tab==10 then
- label=controls.rank(vice.fullBodies,profiles[actor].fullBody or 1).."/"..#vice.fullBodies
+label=controls.rank(profiles[actor].pairs,vice.activePair()).."/"..#profiles[actor].pairs
 elseif tab==8 then
- label=skin.browsed(actor).."/"..skin.count(actor)
+label=skin.browsed(actor).."/"..skin.count(actor)
 elseif tab==9 then
- label="SLOT "..(cursor-48).."/"..#vice.slots[actor]
+label="SLOT "..(cursor-48).."/"..#vice.slots[actor]
 elseif tab==4 then
- label="ROW "..(cursor==55 and 1 or cursor==23 and 2 or 3).."/3"
+label="ROW "..(cursor==55 and 1 or cursor==23 and 2 or 3).."/3"
 else
- label="ROW "..(cursor-firstRow[tab]+1).."/"..(finalRow[tab]-firstRow[tab]+1)
+label="ROW "..(cursor-firstRow[tab]+1).."/"..(finalRow[tab]-firstRow[tab]+1)
 end
 right(451,205,label,muted,15,true)
 end
@@ -3130,37 +3241,37 @@ if gamepad then vice.action(x,y,"A",label,c,21,true)
 else text(x,y,"Enter   "..label,c,21,true) end
 end
 function vice.drawAnimations()
- local entry=demo.clips[demo.choice]
+local entry=demo.clips[demo.choice]
 
- hot(55,235)
- text(50,235,entry.heading,cursor==55 and Theme.ink or white,18,true)
- right(446,235,entry.groupText,cursor==55 and Theme.ink or gold,18,true)
- hot(23,270)
- text(50,270,entry.label,cursor==23 and Theme.ink or white,18,true)
- right(446,270,entry.clipText,cursor==23 and Theme.ink or gold,18,true)
- slider(24,309,"Playback speed",demo.speed-50,100,true,demo.speed.."%")
- box(40,351,423,42,Theme.pink,6)
- vice.confirmAction(55,360,demo.live and "STOP TEST" or "PLAY TEST",Theme.ink)
- text(48,410,demo.status,gold,19,true)
- local pending=demo.live and demo.live.speed~=demo.speed
- text(48,473,pending and "New speed applies on next play" or (demo.clips[demo.choice].tip or "Loops until stopped or clip changed"),muted,16)
+hot(55,235)
+text(50,235,entry.heading,cursor==55 and Theme.ink or white,18,true)
+right(446,235,entry.groupText,cursor==55 and Theme.ink or gold,18,true)
+hot(23,270)
+text(50,270,entry.label,cursor==23 and Theme.ink or white,18,true)
+right(446,270,entry.clipText,cursor==23 and Theme.ink or gold,18,true)
+slider(24,309,"Playback speed",demo.speed-50,100,true,demo.speed.."%")
+box(40,351,423,42,Theme.pink,6)
+vice.confirmAction(55,360,demo.live and "STOP TEST" or "PLAY TEST",Theme.ink)
+text(48,410,demo.status,gold,19,true)
+local pending=demo.live and demo.live.speed~=demo.speed
+text(48,473,pending and "New speed applies on next play" or (demo.clips[demo.choice].tip or "Loops until stopped or clip changed"),muted,16)
 end
 function vice.drawHint(tab)
 if gamepad and vice.time>=vice.resetUntil and tryOn.timer<=0 and not original and not vice.help then
- if vice.lbDown and vice.numericRow() then
-  local x=vice.key(46,503,"LB",19)
-  text(x,504,"+",mint,16,true)
-  x=vice.key(x+14,503,"LEFT",19)
-  text(x,504,"MIN",mint,16,true)
-  vice.action(x+52,503,"RIGHT","MAX",mint,19,true)
-  return
- elseif cursor==48 then
-  vice.action(46,503,"L3","Optional Surface overlay  /  90s",mint,17)
-  return
- elseif tab==5 and fit.enabled then
-  vice.action(46,503,"A","Disable fit and keep settings",mint,17)
-  return
- end
+if vice.lbDown and vice.numericRow() then
+local x=vice.key(46,503,"LB",19)
+text(x,504,"+",mint,16,true)
+x=vice.key(x+14,503,"LEFT",19)
+text(x,504,"MIN",mint,16,true)
+vice.action(x+52,503,"RIGHT","MAX",mint,19,true)
+return
+elseif cursor==48 then
+vice.action(46,503,"L3","Optional Surface overlay  /  90s",mint,17)
+return
+elseif tab==5 and fit.enabled then
+vice.action(46,503,"A","Disable fit and keep settings",mint,17)
+return
+end
 end
 local hint=cursor==1 and "Left / right to browse body presets" or cursor==2 and "Left / right to browse this preset" or "Up / down selects   /   Left / right adjusts"
 if cursor==3 then hint="Above 26%, some volume shifts to the sides" end
@@ -3179,14 +3290,14 @@ elseif cursor==48 then hint=bind("LS","L3","T").."   Optional Surface overlay  /
 elseif cursor==54 then hint="Left / right selects a Shape and Muscle pairing"
 elseif cursor>=49 then hint=gamepad and "D-pad right   Rename / share / import" or "M   Rename / share / import"
 elseif cursor>=34 then
- local q=profiles[actor].phys
- hint="Combined muscle strength   "..string.format("%+d%%",strength(q,cursor-30))
+local q=profiles[actor].phys
+hint="Combined muscle strength   "..string.format("%+d%%",strength(q,cursor-30))
 end
 if cursor>=3 and cursor<=22 and v[cursor-2]<0 then
- hint="Reduction depends on the game's current body"
+hint="Reduction depends on the game's current body"
 end
 if cursor==1 then hint="Natural clears Shape only" end
-if cursor==54 then hint="Left / right selects a Shape and Muscle pairing" end
+if cursor==54 then hint="Left / right selects a look, smallest to largest." end
 
 if (cursor==40 or cursor==41) and actor==1 then hint="Biceps and upper arms share a control" end
 if tab==4 then hint="Up / down selects a row   /   Left or right changes it" end
@@ -3194,6 +3305,10 @@ if tab==5 then hint=fit.enabled and bind("A","Cross","Enter").."   Disable fit a
 if vice.lbDown and vice.numericRow() and not vice.help then hint=bind("LB","L1","LB").." + D-pad left / right    MIN / MAX" end
 if vice.help then hint=gamepad and (ps and "Hold Square outside help to compare" or "Hold X outside help to compare") or "Esc   Back     B   Toggle Compare outside help" end
 if vice.help then hint="F2   NPC mode     F3   Prompts / "..controls.modes[controls.mode+1] end
+if not vice.help and (tab<=3 or tab==6 or tab==7 or tab==10) then
+if controls.bodyWait and vice.time>controls.bodyWait then hint="No reply / check CharacterAtelier.asi"
+elseif controls.bodyIssue then hint=controls.bodyIssue end
+end
 text(46,504,vice.time<vice.resetUntil and "Press Home again to restore native body" or tryOn.timer>0 and tryOn.notice or original and (vice.padCompare and (ps and "Release Square to return to your edits" or "Release X to return to your edits") or "Press B again to return to your edits") or hint,mint)
 end
 vise.ui.on_hud(function()
@@ -3203,8 +3318,8 @@ local tab=page()
 vice.renderPage=tab
 local w,h=1920,1080
 if ui.viewport_size then
- local vw,vh=ui.viewport_size()
- if vw and vh and vw>0 and vh>0 then w,h=vw,vh end
+local vw,vh=ui.viewport_size()
+if vw and vh and vw>0 and vh>0 then w,h=vw,vh end
 end
 scale=math.min(w/900,h*.90/720,h/1080*vice.scale)
 if vice.widthScale~=scale then vice.widthScale=scale vice.widths={} end
@@ -3214,13 +3329,13 @@ offsetY=54*scale
 opacity=fade*vice.opacity
 if vice.npc.p then vice.npc.draw() return end
 if skin.pin then
- offsetX,offsetY,opacity=w-455*scale,20*scale,vice.opacity
- box(0,0,435,122,Theme.background,9)
- text(14,8,"FIT LAB   /   "..(actor==1 and "LUCIA" or "JASON").."   /   "..skin.names[skin.choice[actor]],gold,20,true)
- text(14,37,owner and (skin.status or "Waiting for torso request") or "Player unavailable / selection paused",white,17)
- text(14,91,skin.sent and "Preview candidate found / check shape" or "Body preview detection is automatic",muted,16)
- text(14,65,"Browse: "..skin.names[skin.browsed(actor)].." / Confirm in Surface",muted,16)
- return
+offsetX,offsetY,opacity=w-455*scale,20*scale,vice.opacity
+box(0,0,435,122,Theme.background,9)
+text(14,8,"FIT LAB   /   "..(actor==1 and "LUCIA" or "JASON").."   /   "..skin.names[skin.choice[actor]],gold,20,true)
+text(14,37,owner and (skin.status or "Waiting for torso request") or "Player unavailable / selection paused",white,17)
+text(14,91,skin.sent and "Preview candidate found / check shape" or "Body preview detection is automatic",muted,16)
+text(14,65,"Browse: "..skin.names[skin.browsed(actor)].." / Confirm in Surface",muted,16)
+return
 end
 local compact=tab==8 or tab==5
 local bottom=compact and 660 or 646
@@ -3235,102 +3350,102 @@ offsetY=offsetY+40*scale
 if vice.manage and tab==9 then vice.drawManage() return end
 if tab==1 then
 for i=1,2 do
- local y=142+(i-1)*27
- if i==cursor then box(39,y-4,426,27,Theme.pink,4) end
- box(40,y-3,424,25,Theme.dark,3)
- if i==cursor then box(43,y+1,3,19,Theme.pink,1) end
- text(50,y,i==1 and "Body shape" or actor==1 and "Breast preset" or "Torso preset",white)
- local bust=busts[chest]
- local bustCustom=not bust or v[5]~=bust[2] or v[6]~=bust[3] or v[7]~=bust[4]
- local title=i==1 and (vice.matchesShape(build) and builds[build][1] or "Custom") or (bustCustom and "Custom" or bust[1])
- text(182,y,"< "..title:upper().." >",gold,18,true)
- right(448,y,i==1 and controls.rank(builds,build).."/"..#builds or (chest==0 and "-" or controls.rank(busts,chest)).."/"..#busts,muted,16,true)
+local y=142+(i-1)*27
+if i==cursor then box(39,y-4,426,27,Theme.pink,4) end
+box(40,y-3,424,25,Theme.dark,3)
+if i==cursor then box(43,y+1,3,19,Theme.pink,1) end
+text(50,y,i==1 and "Body shape" or actor==1 and "Breast preset" or "Torso preset",white)
+local bust=busts[chest]
+local bustCustom=not bust or v[5]~=bust[2] or v[6]~=bust[3] or v[7]~=bust[4]
+local title=i==1 and (vice.matchesShape(build) and builds[build][1] or "Custom") or (bustCustom and "Custom" or bust[1])
+text(182,y,"< "..title:upper().." >",gold,18,true)
+right(448,y,i==1 and (controls.rank(builds,build).."/"..#builds) or (chest==0 and "-" or controls.rank(busts,chest)).."/"..#busts,muted,16,true)
 end
 else
- if tab==6 then
-  local bulk=v[actor==1 and 13 or 5]
-  local fat=v[actor==1 and 14 or 6]
-  text(45,159, "Shape blend   Bulk "..percent[bulk].."   Fullness "..percent[fat],muted)
- else text(45,159,tips[tab],muted) end
+if tab==6 then
+local bulk=v[actor==1 and 13 or 5]
+local fat=v[actor==1 and 14 or 6]
+text(45,159, "Shape blend   Bulk "..percent[bulk].."   Fullness "..percent[fat],muted)
+else text(45,159,tips[tab],muted) end
 end
 rule(191)
 text(46,198,titles[tab],white,26,true)
 if tab~=5 or fit.enabled then vice.rowIndicator(tab) end
 
 if tab==10 then
- vice.drawFullBody()
+vice.drawFullBody()
 elseif tab==9 then
- vice.drawSlots()
+vice.drawSlots()
 elseif tab==8 then
- local tier=skin.browsed(actor)
- hot(48,247)
- text(50,247,"Definition",Theme.ink)
- text(202,247,"< "..skin.names[tier].." >",Theme.ink)
- local status=skin.status
- if skin.job then status="Applying "..skin.names[skin.job.tier].."..."
- elseif tier~=skin.choice[actor] then status="Pending   /   Current: "..skin.names[skin.choice[actor]] end
- if store.pending["surface"..actor] then status="Save pending - retrying" end
- text(49,290,status or (tier==1 and "Native skin selected" or "Ready to request refresh"),gold)
- rule(335)
- vice.confirmAction(49,350,"APPLY & REFRESH",white)
- text(49,384,skin.result or "Browse freely. Confirm to apply.",muted)
- text(49,417,"If unchanged, open the wardrobe.",muted)
- text(49,450,"Confirm a different outfit, then exit.",muted)
+local tier=skin.browsed(actor)
+hot(48,247)
+text(50,247,"Definition",Theme.ink)
+text(202,247,"< "..skin.names[tier].." >",Theme.ink)
+local status=skin.status
+if skin.job then status="Applying "..skin.names[skin.job.tier].."..."
+elseif tier~=skin.choice[actor] then status="Pending   /   Current: "..skin.names[skin.choice[actor]] end
+if store.pending["surface"..actor] then status="Save pending - retrying" end
+text(49,290,status or (tier==1 and "Native skin selected" or "Ready to request refresh"),gold)
+rule(335)
+vice.confirmAction(49,350,"APPLY & REFRESH",white)
+text(49,384,skin.result or "Browse freely. Confirm to apply.",muted)
+text(49,417,"If unchanged, open the wardrobe.",muted)
+text(49,450,"Confirm a different outfit, then exit.",muted)
 elseif tab>=6 then
- local q=profiles[actor].phys
- local mix=mixes[q[1]]
- local changed=not vice.matchesMuscle(q[1])
- local first=tab==6 and 1 or 10
- for i=first,tab==6 and 9 or 17 do
-  local y=236+(i-first)*29
-  if i==1 then
-  hot(31,y)
-  text(50,y,"Physique preset",cursor==31 and Theme.ink or white)
-  text(184,y,"< "..(changed and "CUSTOM" or mix[1]:upper()).." >",cursor==31 and Theme.ink or gold,17,true)
-  right(447,y,controls.rank(mixes,q[1]).."/"..#mixes,cursor==31 and Theme.ink or muted,16,true)
-  else
-  slider(30+i,y,physNames[i],q[i],100,false,percent[q[i]])
-  end
- end
-elseif tab==4 then
- vice.drawAnimations()
-elseif tab==5 and not fit.enabled then
- right(450,204,"OFF",muted,18,true)
- box(40,245,423,42,Theme.pink,6)
- vice.confirmAction(55,254,"ENABLE CLOTHING FIT",Theme.ink)
- text(48,310,"Adds room to supported garments.",white,18)
- text(48,339,"Saved outfit settings resume when enabled.",muted,17)
- rule(380)
- text(48,396,"PERFORMANCE",gold,19,true)
- text(48,427,"Active fit targets up to 23 script updates/sec",white,17)
- text(48,452,"with the menu closed. Actual rate varies by FPS.",muted,16)
-elseif tab==5 then
- text(240,205,fit.key=="" and "ON  /  Session" or "ON  /  "..fit.key:sub(6),mint,16,true)
- for i,k in ipairs(fitNames) do
-  local n=fit.levels[i]
-  slider(i+24,235+(i-1)*31,k,n,i==1 and 100 or 20,true,n..(i==1 and "%" or " mm"))
- end
- text(47,420,fit.status,fit.status=="No stable fit" and gold or mint)
- local region=cursor-24
- local m=fitAmounts()
- if region==6 then
-  text(47,447,string.format("Rear +%.1f mm   /   %d bones   /   20 mm cap",1000*m[6],fit.counts[6] or 0),muted)
- elseif region>1 then
-  text(47,447,string.format("Target %.1f mm    /    %d responsive bones",1000*m[region],fit.counts[region] or 0),muted)
- else text(47,447,"Auto follows the body. Manual adds room.",muted) end
- text(47,474,"Menu closed   /   Active fit targets ~23 updates/sec",gold,15,true)
+local q=profiles[actor].phys
+local mix=mixes[q[1]]
+local changed=not vice.matchesMuscle(q[1])
+local first=tab==6 and 1 or 10
+for i=first,tab==6 and 9 or 17 do
+local y=236+(i-first)*29
+if i==1 then
+hot(31,y)
+text(50,y,"Physique preset",cursor==31 and Theme.ink or white)
+text(184,y,"< "..(changed and "CUSTOM" or mix[1]:upper()).." >",cursor==31 and Theme.ink or gold,17,true)
+right(447,y,controls.rank(mixes,q[1]).."/"..#mixes,cursor==31 and Theme.ink or muted,16,true)
 else
- local first=firstRows[tab]
- local lastIndex=lastRows[tab]
- for i=first,lastIndex do
-  slider(i+2,241+(i-first)*(tab==1 and 44 or 31),rows[i],v[i],capFor(i),false,percent[v[i]])
- end
- if tab==1 then
-  rule(394)
-  vice.outfitButtons()
-  text(gamepad and vice.key(48,429,"L3",18) or 48,430,(gamepad and "" or "T   ").."Fitting outfit   /   "..(tryOn.active and "Preview on" or tryOn.saved[actor] and "Saved outfit" or "Save outfit first"),tryOn.active and muted or mint)
-  text(48,478,"Muscle base    "..mixes[profiles[actor].phys[1]][1],mint)
- end
+slider(30+i,y,physNames[i],q[i],100,false,percent[q[i]])
+end
+end
+elseif tab==4 then
+vice.drawAnimations()
+elseif tab==5 and not fit.enabled then
+right(450,204,"OFF",muted,18,true)
+box(40,245,423,42,Theme.pink,6)
+vice.confirmAction(55,254,"ENABLE CLOTHING FIT",Theme.ink)
+text(48,310,"Adds room to supported garments.",white,18)
+text(48,339,"Saved outfit settings resume when enabled.",muted,17)
+rule(380)
+text(48,396,"PERFORMANCE",gold,19,true)
+text(48,427,"Active fit targets up to 23 script updates/sec",white,17)
+text(48,452,"with the menu closed. Actual rate varies by FPS.",muted,16)
+elseif tab==5 then
+text(240,205,fit.key=="" and "ON  /  Session" or "ON  /  "..fit.key:sub(6),mint,16,true)
+for i,k in ipairs(fitNames) do
+local n=fit.levels[i]
+slider(i+24,235+(i-1)*31,k,n,i==1 and 100 or 20,true,n..(i==1 and "%" or " mm"))
+end
+text(47,420,fit.status,fit.status=="No stable fit" and gold or mint)
+local region=cursor-24
+local m=fitAmounts()
+if region==6 then
+text(47,447,string.format("Rear +%.1f mm   /   %d bones   /   20 mm cap",1000*m[6],fit.counts[6] or 0),muted)
+elseif region>1 then
+text(47,447,string.format("Target %.1f mm    /    %d responsive bones",1000*m[region],fit.counts[region] or 0),muted)
+else text(47,447,"Auto follows the body. Manual adds room.",muted) end
+text(47,474,"Menu closed   /   Active fit targets ~23 updates/sec",gold,15,true)
+else
+local first=firstRows[tab]
+local lastIndex=lastRows[tab]
+for i=first,lastIndex do
+slider(i+2,241+(i-first)*(tab==1 and 44 or 31),rows[i],v[i],capFor(i),false,percent[v[i]])
+end
+if tab==1 then
+rule(394)
+vice.outfitButtons()
+text(gamepad and vice.key(48,429,"L3",18) or 48,430,(gamepad and "" or "T   ").."Fitting outfit   /   "..(tryOn.active and "Preview on" or tryOn.saved[actor] and "Saved outfit" or "Save outfit first"),tryOn.active and muted or mint)
+text(48,478,"Muscle base    "..mixes[profiles[actor].phys[1]][1],mint)
+end
 end
 drawHelp()
 rule(498)
@@ -3356,7 +3471,7 @@ fit.enable(false)
 publish(0,true,true)
 end)
 publish(0,true,true)
-log("Fit Lab SDL Lab ready. Open from Pause or the configured keyboard shortcut.")
+log("Fit Lab Detail Lab ready. Open from Pause or the configured keyboard shortcut.")
 
 
 

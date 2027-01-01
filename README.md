@@ -4,14 +4,16 @@ FIT LAB — Advanced Character Customization
 
 ![image alt](https://github.com/kzamzor/Fitlab/blob/56d74a45747625a600b944c0198cefeaac74934005ff41fc5e6473172de16c3c/banner3.jpeg)
 
-## Fit Lab 1.1.0 RC4.2
+## Fit Lab 1.1.0 RC4.3
 
-**[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.2-Patch.zip)** for a complete RC3.1 or later preview installation.
+**[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.3-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.3-Patch.zip)** for a complete RC3.1 or later preview installation.
 
 Install the [VISE Windows runner with Luau](https://github.com/letilav0/VISE/releases/latest) first. Fit Lab was tested against VISE 1.2.5. Close the game and extract the entire ZIP.
 
 - **Manual copy** — Merge `Files/plugins` and `Files/scripts` into the folder containing `vise_core.dll`. Preserve existing custom INIs. Back up files first.
 - **Optional batch setup** — Run `Install Fit Lab.bat` or `Update Fit Lab.bat`, paste that same exact folder and press Y. Setup backs up replaced files and keeps existing INIs. No automatic search, installer EXE or PowerShell required. The batch files are unsigned.
+
+**RC4.3 (DETAIL LAB)** adds direct slider updates, compatibility with older body settings and more detailed controls for supported NPC models. The former experimental looks are now in the main preset lists, ordered from smaller to larger builds. The slider changes passed mock tests and still need confirmation from affected players.
 
 **RC4.2 (SDL LAB)** uses the existing SDL3 library for automatic controller prompts when available. It also revises NPC scaling and bone detection, adds a fallback for inactive character recovery, and removes the height correction for C High and D High. These poses may clip. Physical DualSense detection, NPC changes and recovery after restarting still need in-game confirmation. Press F3 to choose a prompt style manually.
 
@@ -21,7 +23,7 @@ Install the [VISE Windows runner with Luau](https://github.com/letilav0/VISE/rel
 
 **Preset sharing** — Open Slots, press D-pad Right or M and choose Rename, Show share code or Import. NPC slots are under RB / R1 / Tab. Copy or paste with LS / L3 or Ctrl+C / Ctrl+V. Codes beginning with F1N require the same replacement model.
 
-[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt) · [RC4.2 source](FitLab-1.1.0-rc4.2-source.zip)
+[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt) · [RC4.3 source](FitLab-1.1.0-rc4.3-source.zip)
 
 Take full control of Lucia and Jason’s appearance with Fit Lab, an advanced, real-time body customization mod designed to blend seamlessly into the game.
 
