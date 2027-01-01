@@ -2330,6 +2330,7 @@ function n.leave()
 if not n.p then return end
 if n.addr then pcall(vise.events.emit,"fitlab.npc.body.v1",0) end
 n.addr,n.due,n.mask,n.changed,n.list,n.test=nil,nil,nil,nil,nil,nil
+n.prevLB,n.usedLB=false,false
 n.slot,n.slots,n.confirm,vice.manage=nil,nil,nil,nil
 tryOn.timer=0
 n.save()
@@ -2339,6 +2340,54 @@ n.p,n.model,n.compare,camState.npc=nil,nil,nil,nil
 stopCamera()
 cursor,framed,neutral=54,nil,true
 last,forcePublish="",true
+end
+n.sections={
+{1,"Lower Body",1,2,3,7,11,12,13},
+{1,"Torso & Arms",8,9,10,18,4,5},
+{1,"Bust",6,14,15,16,17},
+{2,"Torso",19,20,21,22,23,24},
+{2,"Arms",25,26,27,28},
+{2,"Legs",29,30,31,32},
+{2,"Body Fat",33},
+{6,"Slots"}
+}
+function n.paginate()
+local lookup,nav={},{main={},sub={},order={},rows={},names={},category={}}
+for i,r in ipairs(n.list) do lookup[r.index]=i end
+n.page=1
+for id,def in ipairs(n.sections) do
+local rows,k={},def[1]
+for j=3,#def do
+local i=lookup[def[j]]
+if i then
+rows[#rows+1]=i
+if i==n.selected then n.page=id end
+end
+end
+if #rows>0 or k==6 or (id==1 and #n.list==0) then
+if not nav.sub[k] then nav.main[#nav.main+1]=k nav.sub[k]={} end
+nav.sub[k][#nav.sub[k]+1]=id
+nav.order[#nav.order+1]=id
+nav.rows[id],nav.names[id],nav.category[id]=rows,def[2],k
+end
+end
+n.nav=nav
+end
+function n.turn(dir)
+local order=n.nav.order
+local active=n.slot and #n.sections or n.page
+for i,id in ipairs(order) do
+if id==active then
+local target=order[(i-1+dir)%#order+1]
+n.confirm,tryOn.timer,neutral=nil,0,true
+if target==#n.sections then n.openSlots()
+else
+n.slot,n.page=nil,target
+n.selected=n.nav.rows[target][1] or 1
+end
+return
+end
+end
 end
 function n.scan(ctx)
 local n=ctx or n
@@ -2366,6 +2415,7 @@ end
 end
 end
 if prev then for k,r in ipairs(n.list) do if r.index==prev.index then n.selected=k end end end
+if not ctx then n.paginate() end
 if #n.list>=6 then n.checkOpen=nil end
 n.rescanAt=nil
 for i,v in ipairs(n.values) do
@@ -2455,7 +2505,7 @@ end
 function n.slotInput(dt)
 local pad=controls.pad
 if vice.manage then vice.manageInput(pad,dt) return end
-if pad("B") or press(27) or pad("LB") or pad("RB") or press(9) then
+if pad("B") or press(27) then
 n.slot,n.confirm,neutral=nil,nil,true
 return
 end
@@ -2525,17 +2575,23 @@ end
 end
 end
 if show and blocked(p) then show=false stopCamera() end
-if not show then n.slot,n.confirm,vice.manage=nil,nil,nil end
+if not show then n.slot,n.confirm,vice.manage,n.prevLB=nil,nil,nil,false end
 local compare=show and not n.slot and (controls.held("X") or key(66)==1)
 if n.compare~=compare then n.compare=compare n.rebuild=true end
 if show then
 guardMenu()
-if n.slot then n.slotInput(dt)
-elseif not compare and (controls.pad("RB") or press(9)) then n.openSlots()
+local lb=controls.held("LB")
+local back=n.prevLB and not lb and not n.usedLB
+if lb and not n.prevLB then n.usedLB=false end
+n.prevLB=lb
+if lb and (compare or vice.manage or controls.pad("Y") or controls.pad("RB")) then n.usedLB=true end
+if not compare and not vice.manage and (back or (controls.pad("RB") and not lb) or press(9)) then
+n.turn((back or (press(9) and key(16)==1)) and -1 or 1)
+elseif n.slot then n.slotInput(dt)
 else
 local d=readDirection(dt)
 local y=controls.pad("Y")
-local lb=controls.held("LB")
+if lb and (d~=0 or y) then n.usedLB=true end
 local r=n.list[n.selected]
 if not compare then
 if (lb and y) or press(36) then
@@ -2543,7 +2599,11 @@ for i=1,33 do n.values[i]=0 end
 n.dirty,n.rebuild,n.problem,n.rescanAt=true,true,nil,nil
 n.test=nil for _,row in ipairs(n.list) do row.status=nil end
 elseif controls.pad("A") or press(13) then n.scan()
-elseif r and math.abs(d)==2 then n.selected=(n.selected-1+d/2)%#n.list+1
+elseif r and math.abs(d)==2 then
+local rows=n.nav.rows[n.page]
+for j,k in ipairs(rows) do
+if k==n.selected then n.selected=rows[(j-1+d/2)%#rows+1] break end
+end
 elseif r and (y or press(46) or math.abs(d)==1) then
 local i=r.index
 n.test=nil r.status=nil
@@ -2902,9 +2962,9 @@ local width=vice.measure(label,f,size)
 if not width or width<=0 then width=#label*size*scale*.43 end
 ui.draw_text(offsetX+cx*scale-width*.5,offsetY+y*scale,label,c[1],c[2],c[3],opacity,f)
 end
-function vice.tabs(order,tab)
-local nav=vice.nav[order]
-local group=category[tab]
+function vice.tabs(order,tab,custom)
+local nav=custom or vice.nav[order]
+local group=(custom and custom.category or category)[tab]
 local cell=436/#nav.main
 for i,k in ipairs(nav.main) do
 local x=34+(i-1)*cell
@@ -2921,7 +2981,7 @@ local list=nav.sub[group]
 local width=428/#list
 for i,id in ipairs(list) do
 local cx=38+(i-.5)*width
-vice.centerLabel(cx,141,tabNames[id],16,id==tab and white or muted)
+vice.centerLabel(cx,141,(custom and custom.names or tabNames)[id],16,id==tab and white or muted)
 if id==tab then box(cx-34,165,68,2,Theme.rose,1) end
 end
 end
@@ -3072,37 +3132,44 @@ end
 end
 function vice.npc.draw()
 local n=vice.npc
-box(24,0,456,590,Theme.background,4,.94)
+box(24,0,456,686,Theme.background,4,.94)
 box(24,0,456,58,Theme.panel,2)
 text(44,4,"FIT LAB",white,39,true)
 right(456,10,n.model=="0X95460BFDB3907738" and "MANDY" or n.model=="0X63073D1EE4A0783A" and "VICKI" or "NPC  /  LAB",gold,19,true)
 box(24,56,456,2,Theme.rose)
-if n.slot then
-text(46,79,"NPC PRESETS",white,24,true)
-right(450,84,n.model:sub(-8),muted,15)
+right(456,32,gamepad and (ps and "PLAYSTATION" or "XBOX") or "KEYBOARD",white,14,true)
+local active=n.slot and #n.sections or n.page
+vice.tabs(nil,active,n.nav)
+offsetY=offsetY+40*scale
 if vice.manage then vice.drawManage() return end
-text(46,119,n.id==1 and "Lucia replacement" or n.id==2 and "Jason replacement" or "Custom player model",muted,17)
-text(46,160,gamepad and "D-pad right   Rename / share / import" or "M   Rename / share / import",gold,17,true)
-rule(195)
+local pos=1
+for i,k in ipairs(n.nav.order) do if k==active then pos=i break end end
+rule(566)
+text(46,581,gamepad and (ps and "L1 / R1   Change page" or "LB / RB   Change page") or "Shift + Tab / Tab   Change page",white,16,true)
+right(450,581,"PAGE  "..pos.."/"..#n.nav.order,muted,16,true)
+text(46,612,n.slot and (n.id==1 and "Lucia replacement" or n.id==2 and "Jason replacement" or "Custom player model") or "F2   NPC mode     /     Native skin",muted,15)
+right(450,612,n.model:sub(-8),muted,15)
+if n.slot then
+text(46,151,"NPC PRESETS",white,24,true)
+right(450,156,n.slot.."/5",muted,16)
+text(46,194,gamepad and "D-pad right   Rename / share / import" or "M   Rename / share / import",gold,17,true)
+rule(223)
 vice.drawSlots(n.slots,n.slot)
 text(47,531,tryOn.timer>0 and tryOn.notice or bind("B","Circle","Esc").."   Back to sliders",mint,17)
 return
 end
-local selected=n.list[n.selected]
-local group=selected and selected.index or 1
-text(46,79,group<=6 and "MODEL PROPORTIONS" or group<=13 and "BODY SHAPE" or group<=18 and "TORSO" or "MUSCLE & FAT",white,24,true)
-right(450,84,(selected and n.selected or 0).."/"..#n.list.."   "..n.model:sub(-8),muted,15)
-text(46,116,bind("RB","R1","Tab").."   NPC presets    /    Native skin     F2   Auto",white,17,true)
-vice.renderPage=11
-local first=math.min(math.max(1,n.selected-2),math.max(1,#n.list-5))
-for i=first,math.min(first+5,#n.list) do
+local rows=n.nav.rows[active]
+text(46,151,(active==7 and "BODY FAT" or (n.nav.category[active]==2 and "MUSCLE  /  " or "")..n.nav.names[active]:upper()),white,24,true)
+vice.renderPage=100+active
+for j,i in ipairs(rows) do
+if i==n.selected then right(450,156,j.."/"..#rows,muted,16) end
 local r=n.list[i]
 local value=n.values[r.index]
-slider(100+i,156+(i-first)*43,r.label,value,vice.shareKit.cap(r.index),false,string.format("%+d%%",value))
+slider(100+i,195+(j-1)*37,r.label,value,vice.shareKit.cap(r.index),false,string.format("%+d%%",value))
 end
-if #n.list==0 then text(46,184,"No compatible controls detected",muted,19) end
-rule(416)
-text(46,433,store.pending[n.key] and "Save pending" or n.problem or n.compare and "Comparing with native model" or (n.list[n.selected] and (n.list[n.selected].status or n.list[n.selected].native and "Native shape control") or "Skeleton / effect depends on animation"),gold,16)
+if #n.list==0 then text(46,202,"No compatible controls detected",muted,19) end
+rule(448)
+text(46,451,store.pending[n.key] and "Save pending" or n.problem or n.compare and "Comparing with native model" or (n.list[n.selected] and (n.list[n.selected].status or n.list[n.selected].native and "Native shape control") or "Skeleton / effect depends on animation"),gold,16)
 if gamepad then
 footerButton(47,475,"X","Compare")
 footerButton(195,475,"Y","Reset")

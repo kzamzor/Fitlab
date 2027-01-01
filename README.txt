@@ -1,4 +1,4 @@
-Fit Lab 1.1.0 RC4.3 | Windows x64 | Offline story mode
+Fit Lab 1.1.0 RC4.4 | Windows x64 | Offline story mode
 
 REQUIREMENTS
 Install the matching Windows VISE runner with Luau first. Tested with VISE 1.2.5.
@@ -58,7 +58,7 @@ and confirm before replacing a slot. Load explicitly to apply. Names stay local.
 F1L and F1J codes are for Lucia and Jason. F1N codes require the same NPC model.
 An NPC replacement may open the model sliders automatically. F2 toggles NPC
 editing for the current model, including swaps that retain a story model ID.
-Use RB/R1/Tab for NPC slots. A/Cross/Enter rescans detected bone pairs.
+Use LB/RB, L1/R1 or Shift+Tab / Tab to reach Presets. A/Cross/Enter rescans detected bone pairs.
 Settings are per lead and model, not per outfit. A model swap tool is not included.
 Return to the same replacement model after reload. The game must expose a
 compatible rig and model ID. Preview and partner detection are experimental.
