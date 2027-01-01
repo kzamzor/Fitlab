@@ -20,18 +20,18 @@ Manual option
   Donor proportions may change. Frame, meshes, clothing and skins are untouched.
 To undo a manual edit, put the original value back.
 
-Optional automated edit
-Extract the ZIP. Open PowerShell in this folder and run ONE command.
+Batch setup
+Extract the entire ZIP. Double-click Fit Lab Compatibility.bat. Keep
+Compatibility.js alongside it. Select 1 for Extended Shops or 2 for Modmee.
+Paste the folder containing vise_core.dll. Review the current setting.
+Choose A to apply, R to restore or Q to quit. Confirm with Y to write.
 
-.\Compatibility.ps1 -Mod ExtendedShops -Apply
-.\Compatibility.ps1 -Mod Modmee -Apply
-
-Enter the game folder containing vise_core.dll. Omit -Apply to inspect only.
-The script is unsigned. If blocked, use the manual option above.
+The batch file uses Windows Script Host (JScript), MSXML 6 and ADODB.Stream.
+No PowerShell or additional download is required. The files are unsigned.
+If Windows blocks them, use the manual option above.
 The first change saves the original INI beside it with suffix .fitlab-original.
-Run the same command with -Restore instead of -Apply to undo. If other settings
-changed, restore only the original key by hand. Missing or duplicate keys and
-unsupported formats are rejected.
+If other settings changed, restore only the original key by hand. Missing or
+duplicate keys and unsupported formats are rejected.
 
 Please report the game build, mod versions, NPC, slider and whether switching
 outfits or resetting changes the result. Do not upload saves or personal files.
