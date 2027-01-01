@@ -24,6 +24,7 @@ Take full control of Lucia and Jason’s appearance with Fit Lab, an advanced, r
 From subtle, realistic adjustments to extreme transformations, Fit Lab gives you the freedom to create your ideal character with an intuitive, controller-friendly interface accessible directly through the pause menu.
 
 ✨ Features
+
 🧍 Full Body Customization
 - 10 full-body presets combining body shape and muscle definition.
 - 19 individual body shape presets.
