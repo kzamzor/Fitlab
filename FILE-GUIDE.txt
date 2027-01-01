@@ -1,0 +1,27 @@
+FIT LAB  |  FILE GUIDE
+
+Open "Install Fit Lab.bat" to install. It starts FitLab-Setup.ps1 and checks
+Manifest.sha256. The only installed files are listed in Files\FILES.txt.
+
+MENU AND BODY
+scripts\character_atelier.luau        Fit Lab menu, controls, camera and profiles
+plugins\CharacterAtelier.asi          Character shapes, muscles and respawn recovery
+plugins\CharacterAtelier\presets.ini  Lucia body definitions
+plugins\CharacterAtelier\jason.ini    Jason body definitions
+plugins\FitLabRow.asi                Fit Lab entry in the pause menu
+
+SURFACE
+plugins\FitLabSurface.asi             Loads the Surface provider on demand
+plugins\FitLabSurface_core\FitLabSurface_core.dll
+                                      Character-specific texture provider
+
+VISUALS
+scripts\fitlab_vice\                  Six category icons, two Barlow fonts and OFL
+
+USER DATA
+scripts\.data\character_atelier.json  Your profile, created separately by VISE.
+                                      Never included or overwritten by setup.
+
+Keep the existing internal names. The menu, body plugin and texture loader use
+those paths to find one another. Each build has its own files and profiles.
+Wardrobe Studio and its former floor script are separate from Fit Lab.
