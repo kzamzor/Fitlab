@@ -92,7 +92,7 @@ Customize your shape. Define your physique. Create your look.
 FIT LAB — Your character, your way.
 
 Credits
-Modmee for the native texture pulling method
+- Modmee for the native texture pulling method
 
 
 -discord
