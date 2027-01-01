@@ -8,6 +8,8 @@ FIT LAB — Advanced Character Customization
 
 **[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.6-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.6-Patch.zip)** for an existing installation, including repairs.
 
+**[Optional NPC compatibility patch v1](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Optional-NPC-Compatibility-v1.zip)** — Experimental, untested in-game. If copied NPC bodies override sliders, this changes one setting in Extended Shops or Modmee. Includes manual steps and a reversible PowerShell script. With Modmee, install Fit Lab by manual copy and use Modmee for skins. This patch does not change texture handling. [Instructions](optional/compatibility/README.txt)
+
 Install the [VISE Windows runner with Luau](https://github.com/letilav0/VISE/releases/latest) first. Fit Lab was tested against VISE 1.2.5. Close the game and extract the entire ZIP.
 
 - **Manual copy** — Merge `Files/plugins` and `Files/scripts` into the folder containing `vise_core.dll`. Preserve existing custom INIs. Back up files first.
