@@ -2108,6 +2108,7 @@ if not ok or type(now)~="number" then
  vise.log("Fit Lab: game timer unavailable, use shortcut")
  return false
 end
+if not vice.atlas and not vice.pauseKeyboard and controls.mode~=3 then vice.fetchIcons() end
 if not vice.resumeAt or now<vice.resumeAt then vice.resumeAt=now end
 if now-vice.resumeAt<100 or held("A") or held("B") or key(13)==1 or key(27)==1 then return false end
 vice.resumeWait=nil
@@ -2676,7 +2677,6 @@ background={.045,.042,.062}, dark={.090,.083,.118}, panel={.118,.104,.146},
 pink={.98,.965,.925}, rose={.88,.84,.96}, orange={.99,.89,.65},
 white={1,.99,.97}, muted={.77,.76,.81}, line={.24,.23,.28},
 track={.32,.31,.36}, ink={.06,.05,.08}, negative={.76,.66,.98},
-blue={.20,.61,1}, green={.28,.88,.34}, yellow={1,.84,.12}, red={1,.24,.22}
 }
 Theme.defaultDark={.55,.23,.04}
 local ui=vise.ui
@@ -2832,14 +2832,14 @@ right(456,6,actor==1 and "Lucia" or "Jason",muted,21)
 right(456,32,gamepad and (ps and "PLAYSTATION" or "XBOX") or "KEYBOARD",white,14,true)
 box(24,56,456,2,Theme.rose)
 end
-Theme.buttons={X=Theme.blue,Y=Theme.yellow,B=Theme.red,A=Theme.green}
 vice.iconsAt=0
 function vice.fetchIcons()
 if vice.time<vice.iconsAt then return end
 local get=vise.gameui and vise.gameui.game_atlas
 if not get or not ui.draw_game_atlas then vice.iconsAt=math.huge return end
 local ok,a,why=pcall(get)
-vice.iconsAt=vice.time+(why=="building" and .5 or 10)
+vice.loadingIcons=why=="building"
+vice.iconsAt=vice.time+(vice.loadingIcons and .08 or 10)
 if not ok or type(a)~="table" or type(a.icons)~="table" or
  type(a.width)~="number" or type(a.height)~="number" or a.width<=0 or a.height<=0 then return end
 local cache={}
@@ -2852,7 +2852,7 @@ for name,r in pairs(a.icons) do
   end
  end
 end
-if next(cache) then vice.atlas=cache end
+if next(cache) then vice.atlas=cache vice.loadingIcons=false end
 end
 vice.xkeys={A="btn_a",B="btn_b",X="btn_x",Y="btn_y",LB="btn_lb",RB="btn_rb",LT="btn_lt",RT="btn_rt",
 LS="btn_ls",RS="btn_rs",L3="btn_l3",R3="btn_r3",VIEW="btn_view",PAD="btn_dpad",UP="btn_dpad_up",
@@ -2880,11 +2880,7 @@ end
 function vice.key(x,y,k,size)
 size=size or 21
 if vice.glyph(x,y,k,size) then return x+size+6 end
-if not ps and Theme.buttons[k] then
- box(x,y,size,size,Theme.buttons[k],size*.5)
- text(x+size*.27,y-1,k,Theme.ink,size*.81,true)
- return x+size+6
-end
+if vice.loadingIcons and vice.progress<1 then return x+size+6 end
 local label=ps and k=="VIEW" and vice.share and "Share" or ps and vice.ptext[k] or vice.common[k] or k
 local width=math.max(size,#label*7+9)
 box(x,y,width,size,Theme.panel,4)
@@ -2938,7 +2934,7 @@ if tab==5 and not fit.enabled and not vice.help then
  if gamepad then footerButton(48,547,"A","ENABLE") footerButton(333,547,"B","CLOSE")
  else text(47,548,"ENTER   ENABLE",white,17,true) text(333,548,vice.closeLabel,white,17,true) end
 elseif gamepad then
- text(vice.key(48,547,"X"),547,vice.help and "LOAD" or "HOLD COMPARE",white,15,true)
+ text(vice.key(48,547,"X"),547,vice.help and "LOAD" or "COMPARE",white,15,true)
  if not vice.help and tab~=9 then footerButton(191,547,"Y",tab==8 and "SELECT NATIVE" or "RESET ROW") end
  footerButton(333,547,"B",vice.help and "BACK" or "CLOSE")
 else
@@ -2946,7 +2942,10 @@ else
  text(192,548,(vice.help or tab==9) and "HOME x2   NATIVE" or tab==8 and "DEL   NATIVE" or "DELETE   RESET",white,17,true)
  text(333,548,vice.help and "F1   BACK" or vice.closeLabel,white,17,true)
 end
-if gamepad and not vice.help then text(vice.combo(202,614,"LB","Y"),616,"NATIVE BODY",muted,15,true) end
+if not vice.help then
+ if gamepad then text(vice.combo(202,614,"LB","Y"),616,"NATIVE BODY",muted,15,true)
+ elseif tab~=9 then text(202,616,"HOME x2   NATIVE BODY",white,15,true) end
+end
 rule(580)
 local px=47
 if gamepad then
@@ -2960,7 +2959,7 @@ if vice.help then
 elseif tab==5 and fit.enabled then
  if gamepad then vice.action(47,615,"L3","RECHECK FIT",gold,16,true) else text(47,617,"T  RECHECK FIT",white,15,true) end
 end
-right(454,bottom-19,"1.1 RC4",muted,13,true)
+right(454,bottom-19,"1.1 RC4.1",muted,13,true)
 end
 function vice.outfitButtons()
 if gamepad then
@@ -3192,7 +3191,7 @@ if cursor>=3 and cursor<=22 and v[cursor-2]<0 then
  hint="Reduction depends on the game's current body"
 end
 if cursor==1 then hint="Natural clears Shape only" end
-if cursor==54 then hint=gamepad and (ps and "Hold Square to compare with native shape" or "Hold X to compare with native shape") or "Left / right selects a preset. B toggles Compare." end
+if cursor==54 then hint="Left / right selects a Shape and Muscle pairing" end
 
 if (cursor==40 or cursor==41) and actor==1 then hint="Biceps and upper arms share a control" end
 if tab==4 then hint="Up / down selects a row   /   Left or right changes it" end
@@ -3200,7 +3199,7 @@ if tab==5 then hint=fit.enabled and bind("A","Cross","Enter").."   Disable fit a
 if vice.lbDown and vice.numericRow() and not vice.help then hint=bind("LB","L1","LB").." + D-pad left / right    MIN / MAX" end
 if vice.help then hint=gamepad and (ps and "Hold Square outside help to compare" or "Hold X outside help to compare") or "Esc   Back     B   Toggle Compare outside help" end
 if vice.help then hint="F2   NPC mode     F3   Prompts / "..controls.modes[controls.mode+1] end
-text(46,504,vice.time<vice.resetUntil and "Repeat reset all to confirm" or tryOn.timer>0 and tryOn.notice or original and (vice.padCompare and (ps and "Release Square to return to your edits" or "Release X to return to your edits") or "Press B again to return to your edits") or hint,mint)
+text(46,504,vice.time<vice.resetUntil and "Press Home again to restore native body" or tryOn.timer>0 and tryOn.notice or original and (vice.padCompare and (ps and "Release Square to return to your edits" or "Release X to return to your edits") or "Press B again to return to your edits") or hint,mint)
 end
 vise.ui.on_hud(function()
 if vice.hidden and show then return end
@@ -3362,7 +3361,7 @@ fit.enable(false)
 publish(0,true,true)
 end)
 publish(0,true,true)
-log("Fit Lab 1.1.0 RC4 ready. Open from Pause or the configured keyboard shortcut.")
+log("Fit Lab 1.1.0 RC4.1 ready. Open from Pause or the configured keyboard shortcut.")
 
 
 

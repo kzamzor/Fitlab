@@ -1,4 +1,10 @@
-Fit Lab 1.1.0 RC4 | Hotfix
+Fit Lab 1.1.0 RC4.1 | Hotfix
+- Removed the old coloured controller prompts during menu startup.
+- Added the keyboard full reset shortcut to the footer. Press Home twice
+  within three seconds, Xbox LB + Y or PlayStation L1 + Triangle.
+- Hold X or Square to compare as before. Saved profiles are unchanged.
+
+Included RC4 changes
 
 - Added keyboard direction and menu input guards while editing, with cleanup on close.
 - Updated device detection and white keyboard prompts. F3 forces a label family.

@@ -1,4 +1,4 @@
-Fit Lab 1.1.0 RC4 | Windows x64 | Offline story mode
+Fit Lab 1.1.0 RC4.1 | Windows x64 | Offline story mode
 
 REQUIREMENTS
 Install the matching Windows VISE runner with Luau first. Tested with VISE 1.2.5.
@@ -40,7 +40,7 @@ manifest. Leave VISE and other mods intact.
 
 CONTROLS
 Keyboard: arrows select and edit, Tab / Shift+Tab switch pages, Enter confirms,
-Delete resets a row, Home twice restores native body, B toggles Compare.
+Delete resets a row, Home twice within 3 seconds restores native body, B toggles Compare.
 Esc goes back or closes. F1 opens Help. WASD orbits, +/- zooms and R recentres.
 Xbox / PlayStation: D-pad or left stick edits, LB/RB or L1/R1 changes pages.
 Y / Triangle resets a row. LB+Y / L1+Triangle restores the current lead.
