@@ -6,7 +6,7 @@ FIT LAB — Advanced Character Customization
 
 ## Fit Lab 1.1.0 RC4.2
 
-**[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Patch.zip)** for a complete RC3.1 or later preview installation.
+**[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.2-Patch.zip)** for a complete RC3.1 or later preview installation.
 
 Install the [VISE Windows runner with Luau](https://github.com/letilav0/VISE/releases/latest) first. Fit Lab was tested against VISE 1.2.5. Close the game and extract the entire ZIP.
 
