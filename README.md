@@ -1,2 +1,76 @@
 # Fitlab
 Fit Lab Studio
+FIT LAB — Advanced Character Customization
+Take full control of Lucia and Jason’s appearance with Fit Lab, an advanced, real-time body customization mod designed to blend seamlessly into the game.
+
+From subtle, realistic adjustments to extreme transformations, Fit Lab gives you the freedom to create your ideal character with an intuitive, controller-friendly interface accessible directly through the pause menu.
+✨ Features
+🧍 Full Body Customization
+- 10 full-body presets combining body shape and muscle definition.
+- 19 individual body shape presets.
+- Independent customization for Lucia and Jason.
+- Real-time adjustments with live character previews.
+- Natural, athletic, curvy, heavyweight and extreme body types.
+💪 Muscle & Body Composition
+- 17 physique presets, including Extreme Bodybuilder.
+- Adjustable overall muscle mass and body fat.
+- Individual muscle adjustments for the torso, arms and legs.
+- Body fat adjustments across 12 regions.
+- Extreme skinny and heavyweight configurations.
+🎚️ Advanced Body Sliders
+- Glutes, hips, thighs and calves.
+- Breast size, lift, fullness and cleavage.
+- Waist, abdomen and upper torso.
+- Shoulders, biceps, triceps and forearms.
+- Additional character-specific adjustments.
+🎨 Skin Definition
+- Multiple native skin definition options.
+- Smooth, Athletic, Six-Pack and Heavy textures.
+- Additional Ripped and Bodybuilder options for Lucia.
+- Independent texture selections for each character.
+- Integrated Fit Lab Surface provider, with no standalone Modmee installation required.
+👕 Clothing & Wardrobe Integration
+- Modified body proportions supported in wardrobe previews.
+- Optional clothing fit adjustments for supported garments.
+- Individual garment fitting controls.
+- Saved fitting configurations.
+💃 Animation Studio
+- 40 selectable animations across 10 categories for Lucia.
+- Dance, club, fitness and experimental animations.
+- Adjustable playback speed from 50% to 150%.
+- Preview your character’s appearance and native physics in motion.
+💾 Presets & Persistence
+- Five custom save slots per character.
+- Automatic saving of body adjustments.
+- Independent character profiles.
+- Character switching and respawn recovery.
+- Restore your character’s native appearance at any time.
+🎮 Designed for Controller
+- Direct pause menu integration.
+- Native-style button prompts.
+- Full camera rotation and zoom.
+- Hold-to-compare functionality.
+- Individual slider resets, undo and quick minimum/maximum adjustments.
+- Adjustable interface scale and opacity.
+🛡️ Cosmetic Only
+Fit Lab is designed to preserve your character’s natural progression.
+
+Your actual fitness, muscle and weight statistics remain untouched. Returning to the native body restores the game's underlying appearance based on your current progression.
+⚡ Performance
+Designed with performance in mind, Fit Lab uses on-demand features, cached resources and reduced background processing.
+
+Optional clothing adjustments are disabled by default, and animations only run when activated.
+📋 Compatibility
+- Lucia and Jason.
+- Keyboard and controller.
+- VISE 1.2.5.
+- Compatible with Wardrobe Studio.
+- Standalone Surface provider.
+⚠️ Known Limitations
+- Extreme body proportions may cause clipping with certain clothing.
+- Some skin textures may require an outfit change to become visible.
+- Clothing fitting and experimental animations have varying results.
+- Some customization options are character-specific.
+Customize your shape. Define your physique. Create your look.
+
+FIT LAB — Your character, your way.
