@@ -1,7 +1,7 @@
-Fit Lab 1.1.0 RC4.4 | Windows x64 | Offline story mode
+Fit Lab 1.1.0 RC4.5 | Windows x64 | Offline story mode
 
 REQUIREMENTS
-Install the matching Windows VISE runner with Luau first. Tested with VISE 1.2.5.
+Install the matching Windows VISE runner with Luau first. VISE 1.2.6 in-game verification is pending.
 https://github.com/letilav0/VISE/releases/latest
 Use the standard plugins and scripts folders. Do not run a second body or
 Surface provider such as Modmee alongside Fit Lab. Wardrobe Studio is optional.

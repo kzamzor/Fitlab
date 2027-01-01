@@ -4,14 +4,16 @@ FIT LAB — Advanced Character Customization
 
 ![image alt](https://github.com/kzamzor/Fitlab/blob/56d74a45747625a600b944c0198cefeaac74934005ff41fc5e6473172de16c3c/banner3.jpeg)
 
-## Fit Lab 1.1.0 RC4.4
+## Fit Lab 1.1.0 RC4.5
 
-**[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.4-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.4-Patch.zip)** for a complete RC3.1 or later preview installation.
+**[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.5-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC4.5-Patch.zip)** for a complete RC3.1 or later preview installation.
 
 Install the [VISE Windows runner with Luau](https://github.com/letilav0/VISE/releases/latest) first. Fit Lab was tested against VISE 1.2.5. Close the game and extract the entire ZIP.
 
 - **Manual copy** — Merge `Files/plugins` and `Files/scripts` into the folder containing `vise_core.dll`. Preserve existing custom INIs. Back up files first.
 - **Optional batch setup** — Run `Install Fit Lab.bat` or `Update Fit Lab.bat`, paste that same exact folder and press Y. Setup backs up replaced files and keeps existing INIs. No automatic search, installer EXE or PowerShell required. The batch files are unsigned.
+
+**RC4.5** addresses D-pad input leaking into gameplay on NPC pages and reduces repeated control calls while the game confirms the player is locked. 69 mock checks passed. In-game verification on VISE 1.2.6 is pending.
 
 **RC4.4** groups NPC controls into Shape, Muscle and Presets. Use LB/RB, L1/R1 or Shift+Tab / Tab to change pages. Go back one page from the first slider page to open Presets. Available sliders depend on the model.
 
@@ -25,7 +27,7 @@ Install the [VISE Windows runner with Luau](https://github.com/letilav0/VISE/rel
 
 **Preset sharing** — Open Slots, press D-pad Right or M and choose Rename, Show share code or Import. NPC slots are under Presets. Copy or paste with LS / L3 or Ctrl+C / Ctrl+V. Codes beginning with F1N require the same replacement model.
 
-[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt) · [RC4.4 source](FitLab-1.1.0-rc4.4-source.zip)
+[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt) · [RC4.5 source](FitLab-1.1.0-rc4.5-source.zip)
 
 Take full control of Lucia and Jason’s appearance with Fit Lab, an advanced, real-time body customization mod designed to blend seamlessly into the game.
 
@@ -101,7 +103,7 @@ Optional clothing adjustments are disabled by default, and animations only run w
 📋 Compatibility
 - Lucia and Jason.
 - Keyboard and controller.
-- VISE 1.2.5.
+- VISE with Luau (installed separately).
 - Compatible with Wardrobe Studio.
 - Standalone Surface provider.
 

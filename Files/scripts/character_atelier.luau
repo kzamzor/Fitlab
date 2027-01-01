@@ -539,13 +539,32 @@ local hash=vise.joaat("INPUT_"..name)
 menuActions[#menuActions+1]=hash
 inputs.secondary[#inputs.secondary+1]=hash
 end
+-- Keep all menu, interaction and wheel guards on both input groups.
+-- Only skip locomotion and combat when the player lock is confirmed.
+do
+local skip={}
+for name in string.gmatch("ATTACK ATTACK2 AIM MELEE_ATTACK JUMP RELOAD MOVE_LR MOVE_UD LOOK_LR LOOK_UD MOVE_UP_ONLY MOVE_DOWN_ONLY MOVE_LEFT_ONLY MOVE_RIGHT_ONLY DUCK COVER","%S+") do
+skip[inputs[name]]=true
+end
+for _,h in ipairs({0xD9D0E1C0,0x8FFC75D6,0x07CE1E61,0xF84FA74F,0xB2F377E8,0xE30CD707,0xDE794E3E,0xDB096B85,0x06052D11,0xCEE12B50,0xF8982F00,0xF63A17F9,0x26A18F47,0x09A92B8B,0x4D8FB4C1,0xFDA83190}) do skip[h]=true end
+local all,locked,seen={},{},{}
+for _,h in ipairs(inputs.secondary) do skip[h]=nil end
+for _,h in ipairs(menuActions) do
+if not seen[h] then
+seen[h]=true
+all[#all+1]=h
+if not skip[h] then locked[#locked+1]=h end
+end
+end
+menuActions,inputs.lockedActions=all,locked
+end
 local blockWarning=false
-function inputs.guard()
+function inputs.guard(actions)
 for i=1,#inputs.secondary do
 call("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",2,inputs.secondary[i],true)
 end
-for i=1,#menuActions do
-call("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,menuActions[i],true)
+for i=1,#actions do
+call("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,actions[i],true)
 end
 end
 function controls.unlock()
@@ -554,13 +573,19 @@ local ok=pcall(call,"PLAYER::SET_PLAYER_CONTROL","i32,b,i32->",0,true,0)
 if ok then controls.locked=nil end
 end
 end
-local function guardMenu()
+local function guardMenu(npcEditor)
 if not show then return end
-if not controls.locked and (controls.key(40) or controls.key(38) or controls.key(37) or controls.key(39) or controls.key(9) or controls.key(13) or controls.key(46) or not gamepad) then
+if not controls.locked and (npcEditor or controls.key(40) or controls.key(38) or controls.key(37) or controls.key(39) or controls.key(9) or controls.key(13) or controls.key(46) or not gamepad) then
 local ok,on=pcall(call,"PLAYER::IS_PLAYER_CONTROL_ON","i32->b",0)
 if ok and on==true then controls.locked=pcall(call,"PLAYER::SET_PLAYER_CONTROL","i32,b,i32->",0,false,0) end
 end
-if not blockWarning and pcall(inputs.guard) then return end
+local actions=menuActions
+if controls.locked then
+local ok,on=pcall(call,"PLAYER::IS_PLAYER_CONTROL_ON","i32->b",0)
+if ok and on==false then actions=inputs.lockedActions
+elseif ok and on==true then controls.locked=nil end
+end
+if not blockWarning and pcall(inputs.guard,actions) then return end
 for _,hash in ipairs(inputs.secondary) do
 pcall(call,"PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",2,hash,true)
 end
@@ -2579,7 +2604,7 @@ if not show then n.slot,n.confirm,vice.manage,n.prevLB=nil,nil,nil,false end
 local compare=show and not n.slot and (controls.held("X") or key(66)==1)
 if n.compare~=compare then n.compare=compare n.rebuild=true end
 if show then
-guardMenu()
+guardMenu(true)
 local lb=controls.held("LB")
 local back=n.prevLB and not lb and not n.usedLB
 if lb and not n.prevLB then n.usedLB=false end
