@@ -1,6 +1,6 @@
 @echo off
 setlocal DisableDelayedExpansion
-title Fit Lab 1.1 RC2 - Setup
+title Fit Lab 1.1 RC3.1 - Setup
 pushd "%~dp0" || exit /b 1
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -STA -NoLogo -NoProfile -File ".\FitLab-Setup.ps1"
 set "result=%ERRORLEVEL%"

@@ -1,4 +1,4 @@
-# Fit Lab RC2 offline installer. Compatible with Windows PowerShell 5.1.
+# Fit Lab RC3.1 offline installer. Compatible with Windows PowerShell 5.1.
 [CmdletBinding()]
 param([string]$BuildDirectory,[switch]$CheckOnly)
 $ErrorActionPreference='Stop'
@@ -14,7 +14,7 @@ function Get-Digest([string]$Path) {
 }
 function Read-Payload {
     $file=Join-Path $PSScriptRoot 'Manifest.sha256'
-    if((Get-Digest $file) -ne '78D18CB973B280C93459E389D4625D3D12BD82977E34F468E121751C2F6383D9'){
+    if((Get-Digest $file) -ne '9F57C609A9465DDB2E3D70654947A2E733A25850F40222FC72CA87226E71F693'){
         throw 'Invalid release manifest. Extract a fresh copy of the complete ZIP.'
     }
     $list=[ordered]@{}
@@ -272,7 +272,7 @@ function Install-FitLab($Build,$List){
     Write-Host 'Default keyboard shortcut: Ctrl + Shift + K'
 }
 try{
-    Write-Host 'FIT LAB  |  1.1 RC2  |  Windows x64' -ForegroundColor Magenta
+    Write-Host 'FIT LAB  |  1.1 RC3.1  |  Windows x64' -ForegroundColor Magenta
     Write-Host 'Close the game first. Setup never changes launcher settings or saved profiles.'
     Write-Host "Tested with VISE 1.2.5 and Luau. Latest release: $latest"
     if(![Environment]::Is64BitOperatingSystem){throw '64-bit Windows is required.'}

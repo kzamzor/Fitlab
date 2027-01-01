@@ -4,6 +4,18 @@ FIT LAB — Advanced Character Customization
 
 ![image alt](https://github.com/kzamzor/Fitlab/blob/56d74a45747625a600b944c0198cefeaac74934005ff41fc5e6473172de16c3c/banner3.jpeg)
 
+## Fit Lab 1.1.0 RC3.1
+
+**[Download the full installer](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC3.1-Installer.zip)** for new installs and upgrades from previous versions.
+
+Close the game, extract the entire ZIP and run **Install Fit Lab.bat**. Choose the same game folder as before. Setup backs up replaced files and keeps profiles and custom settings.
+
+Already on RC3? You can also use the [smaller RC3 to RC3.1 patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-1.1.0-RC3.1-Patch.zip).
+
+This update includes automatic input prompts and a fix for Help opening the map. With Fit Lab open, use **LB + RS click**, **L1 + R3** or **F1** for Help.
+
+[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt)
+
 Take full control of Lucia and Jason’s appearance with Fit Lab, an advanced, real-time body customization mod designed to blend seamlessly into the game.
 
 From subtle, realistic adjustments to extreme transformations, Fit Lab gives you the freedom to create your ideal character with an intuitive, controller-friendly interface accessible directly through the pause menu.

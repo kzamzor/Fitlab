@@ -1,4 +1,4 @@
-FIT LAB  |  1.1.0 RC2
+FIT LAB  |  1.1.0 RC3.1
 Windows x64  /  Offline story mode  /  Release candidate
 
 QUICK START
@@ -8,6 +8,29 @@ QUICK START
    itself, native and bin. If it finds several VISE builds, select one by number.
 4. Check the two destination paths and press Y. Run setup again for another build.
 5. Start the game. Choose Fit Lab in Pause or press Ctrl + Shift + K by default.
+
+INPUT GUIDE
+The menu follows your most recent input. VISE identifies the controller family.
+DualSense uses Create and DualShock uses Share. A controller translated to
+Xbox by Windows or remapping software may show Xbox prompts.
+
+Action                  PlayStation        Xbox              Keyboard
+Open                    Pause > Fit Lab   Pause > Fit Lab   Ctrl + Shift + K
+Previous / next page    L1 / R1            LB / RB           Shift+Tab / Tab
+Select or adjust        D-pad / left stick D-pad / left stick Arrows
+Confirm action          Cross              A                 Enter
+Compare native body     Hold Square        Hold X            B toggles
+Reset row               Triangle           Y                 Delete
+Native body reset       L1 + Triangle      LB + Y            Home twice
+Orbit / zoom            Right stick, L2/R2 Right stick, LT/RT WASD, +/-
+Centre                  R3                 RS click          R
+Help                    L1 + R3            LB + RS click     F1
+Back or close           Circle             B                 Esc
+
+Use Compare outside Help. Hold the button while looking at the native body,
+then release to return to the edited shape. Keyboard users press B again.
+Compare does not force a wardrobe texture refresh. A cached skin may remain
+visible. In Help, Square or X loads saved slot 1 instead.
 
 REQUIREMENTS
 Use a compatible offline Windows build with VISE and its Luau plugin enabled.
@@ -46,3 +69,12 @@ Keep your profile if you may reinstall. Do not remove shared VISE components.
 
 This is a test candidate. See Release-notes.txt for limitations and credits.
 The matching source and licenses are included. Distribution clearance is pending.
+
+RC3 adds automatic controller and keyboard prompts and Compare cleanup on Help. Native components remain unchanged.
+
+RC3.1 | Help and map input patch
+With Fit Lab open, hold LB and click the right stick on Xbox, or hold L1 and
+press R3 on PlayStation. Press the same combo again to return, or use B / Circle.
+On keyboard press F1. The original View, Create and Share shortcuts remain
+available. If your launcher handles these separately, use the stick combo.
+The patch suppresses native pause and map actions only inside the editor.

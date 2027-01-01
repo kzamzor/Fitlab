@@ -1,4 +1,4 @@
-Fit Lab 1.1.0 RC2 | Offline Windows x64 | Local test candidate
+Fit Lab 1.1.0 RC3.1 | Offline Windows x64 | Local test candidate
 
 See README.txt for installation, recovery and dependency requirements.
 
@@ -13,3 +13,12 @@ CharacterAtelier is derived from lucia-shape. FitLabSurface is a modified Modmee
 
 RC2 updates the menu only. Native components remain at RC1. Overview and Surface now count selections. Row and slot labels are explicit. Physique has a separate preset counter. Exact saved combinations restore the Overview position. Custom edits keep the starting position for cycling.
 
+
+RC3 adds automatic controller and keyboard prompts and Compare cleanup on Help. Native components remain unchanged.
+
+RC3.1 | Help and map input patch
+With Fit Lab open, hold LB and click the right stick on Xbox, or hold L1 and
+press R3 on PlayStation. Press the same combo again to return, or use B / Circle.
+On keyboard press F1. The original View, Create and Share shortcuts remain
+available. If your launcher handles these separately, use the stick combo.
+The patch suppresses native pause and map actions only inside the editor.

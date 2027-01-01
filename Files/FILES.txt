@@ -1,0 +1,16 @@
+plugins\CharacterAtelier.asi
+plugins\FitLabRow.asi
+plugins\FitLabSurface.asi
+plugins\CharacterAtelier\jason.ini
+plugins\CharacterAtelier\presets.ini
+plugins\FitLabSurface_core\FitLabSurface_core.dll
+scripts\character_atelier.luau
+scripts\fitlab_vice\BarlowCondensed-ExtraBoldItalic.ttf
+scripts\fitlab_vice\BarlowCondensed-SemiBold.ttf
+scripts\fitlab_vice\OFL.txt
+scripts\fitlab_vice\tab-0.png
+scripts\fitlab_vice\tab-1.png
+scripts\fitlab_vice\tab-2.png
+scripts\fitlab_vice\tab-3.png
+scripts\fitlab_vice\tab-4.png
+scripts\fitlab_vice\tab-5.png
