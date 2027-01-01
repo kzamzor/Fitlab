@@ -1,4 +1,13 @@
-Fit Lab 1.1.0 RC4.1 | Hotfix
+Fit Lab 1.1.0 RC4.2 | Experimental update (SDL LAB)
+- Automatic prompts use the game's existing SDL3 library when available.
+  VISE still handles inputs. F3 cycles manual labels.
+- NPC edits now use additive scale offsets and retry incomplete bone detection.
+- Added partner lookup for inactive leads and NPC replacements after reload.
+- Removed height correction for C High and D High. These poses may clip.
+- Physical DualSense detection, model deformation and respawn recovery still
+  need in-game confirmation. No additional downloads are required for SDL.
+
+Included RC4.1 changes
 - Removed the old coloured controller prompts during menu startup.
 - Added the keyboard full reset shortcut to the footer. Press Home twice
   within three seconds, Xbox LB + Y or PlayStation L1 + Triangle.

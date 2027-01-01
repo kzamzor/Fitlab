@@ -4,7 +4,7 @@ FIT LAB — Advanced Character Customization
 
 ![image alt](https://github.com/kzamzor/Fitlab/blob/56d74a45747625a600b944c0198cefeaac74934005ff41fc5e6473172de16c3c/banner3.jpeg)
 
-## Fit Lab 1.1.0 RC4.1
+## Fit Lab 1.1.0 RC4.2
 
 **[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Patch.zip)** for a complete RC3.1 or later preview installation.
 
@@ -13,13 +13,15 @@ Install the [VISE Windows runner with Luau](https://github.com/letilav0/VISE/rel
 - **Manual copy** — Merge `Files/plugins` and `Files/scripts` into the folder containing `vise_core.dll`. Preserve existing custom INIs. Back up files first.
 - **Optional batch setup** — Run `Install Fit Lab.bat` or `Update Fit Lab.bat`, paste that same exact folder and press Y. Setup backs up replaced files and keeps existing INIs. No automatic search, installer EXE or PowerShell required. The batch files are unsigned.
 
+**RC4.2 (SDL LAB)** uses the existing SDL3 library for automatic controller prompts when available. It also revises NPC scaling and bone detection, adds a fallback for inactive character recovery, and removes the height correction for C High and D High. These poses may clip. Physical DualSense detection, NPC changes and recovery after restarting still need in-game confirmation. Press F3 to choose a prompt style manually.
+
 **RC4.1** removes the old coloured prompts during startup and displays the keyboard full reset shortcut. Restore the current lead with **Home twice within three seconds**, **L1 + Triangle** on PlayStation or **LB + Y** on Xbox.
 
 **RC4 hotfix** — Reordered presets without changing saved IDs, updated keyboard input handling and device prompts, and added inactive character recovery on reload. NPC support and wardrobe mirroring are experimental. Use F2 for NPC editing when a swap retains the story model. F3 cycles prompt styles if a controller is identified incorrectly.
 
 **Preset sharing** — Open Slots, press D-pad Right or M and choose Rename, Show share code or Import. NPC slots are under RB / R1 / Tab. Copy or paste with LS / L3 or Ctrl+C / Ctrl+V. Codes beginning with F1N require the same replacement model.
 
-[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt) · [RC4.1 source](FitLab-1.1.0-rc4.1-source.zip)
+[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt) · [RC4.2 source](FitLab-1.1.0-rc4.2-source.zip)
 
 Take full control of Lucia and Jason’s appearance with Fit Lab, an advanced, real-time body customization mod designed to blend seamlessly into the game.
 

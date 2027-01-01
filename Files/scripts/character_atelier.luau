@@ -984,46 +984,6 @@ if entry[3] then entry.tip="May need a "..entry[3].." to lean on" end
 end
 demo.choice,demo.speed=1,100
 camState.dance=true
-function demo.floorProbe(p,clip,baseZ)
-if clip~="c_high_idle_01_ped_00" and clip~="d_high_idle_02_ped_00" then return end
-local pose=vise.anim.pose
-if not (pose and pose.set_many and pose.clear) then return end
-local q={pose=pose,ids={},ground=math.huge}
-for i,name in ipairs({"skel_l_foot","skel_r_foot","skel_head","skel_l_hand","skel_r_hand","skel_pelvis","skel_l_calf","skel_r_calf"}) do
- local id=bone(p,name)
- if id then
-  q.ids[i]=id
-  if i<=2 then
-  local _,_,h=point(p,id)
-  if h and math.abs(h-baseZ)<1.5 then q.ground=math.min(q.ground,h) end
-  end
- end
-end
-if q.ground<math.huge then return q end
-end
-function demo.alignFloor(s)
-local q=s.floor
-if not q or s.time<.35 then return end
-if not q.batch then
- local lift=0
- for i,id in pairs(q.ids) do
-  local _,_,h=point(s.p,id)
-  if h and math.abs(h-q.ground)<3 then
-  lift=math.max(lift,q.ground-h+(i==3 and .10 or .025))
-  end
- end
- q.lift=math.max(lift,q.lift or 0)
- if s.time<.6 then return end
- if q.lift<.035 then s.floor=nil return end
- q.batch={{bone="skel_root",pos={x=0,y=0,z=math.min(q.lift,1.8)}}}
- q.options={ttl=300,additive=true,weight=1}
-end
-local ok,result=pcall(q.pose.set_many,s.p,q.batch,q.options)
-if not ok or result==false then
- demo.status="Height correction unavailable"
- s.floor=nil
-end
-end
 function demo.playDance(p)
 local api=vise.anim
 if not (api and api.play and api.stop and api.is_playing) then demo.status="Playback unavailable" return end
@@ -1033,11 +993,10 @@ local ok,x,y,z=pcall(call,"ENTITY::GET_ENTITY_COORDS","h,b->v3",p,true)
 if not ok or type(x)~="number" or type(y)~="number" or type(z)~="number" then demo.status="Position unavailable" return end
 local checked,busy=pcall(api.is_playing,p,dict,clip)
 if not checked or busy~=false then demo.status=busy==true and "Already playing" or "Playback unavailable" return end
-local floorProbe=demo.floorProbe(p,clip,z)
 local sent,result=pcall(api.play,p,dict,clip,{loop=true,rate=demo.speed/100,blend_in=.45,blend_out=.3,timeout=4,upper_body=false,secondary=false})
 local status=type(result)=="table" and result.status
 if not sent or result==false or status=="unavailable" or status=="failed" then demo.status="Clip unavailable" return end
-demo.live={floor=floorProbe,p=p,speed=demo.speed,dict=dict,clip=clip,api=api,time=0,nextCheck=0,x=x,y=y,z=z}
+demo.live={p=p,speed=demo.speed,dict=dict,clip=clip,api=api,time=0,nextCheck=0,x=x,y=y,z=z}
 demo.status="Waiting for playback"
 end
 function demo.checkDance(s,dt)
@@ -1048,7 +1007,6 @@ local x,y,z=call("ENTITY::GET_ENTITY_COORDS","h,b->v3",s.p,true)
 if not z or math.abs(x-s.x)>2 or math.abs(y-s.y)>2 or math.abs(z-s.z)>2 then return demo.stop("Stopped / character moved") end
 if s.api.is_playing(s.p,s.dict,s.clip)==true then
  if not s.started then s.started=true s.time=0 s.nextCheck=.1 demo.status="Playing  /  "..demo.clips[demo.choice][1] end
- demo.alignFloor(s)
 elseif s.started then demo.stop("Playback ended")
 elseif s.time>=4 then demo.stop("Clip unavailable / try another") end
 end
@@ -1057,7 +1015,6 @@ function demo.stop(reason)
 local s=demo.live
 demo.live=nil
 demo.status=reason or "Ready"
-if s and s.floor and s.floor.batch then pcall(s.floor.pose.clear,s.p,"skel_root") end
 if s and s.dict then
  local ok,done=pcall(s.api.stop,s.p,s.dict,s.clip,.3)
  if not ok or done==false then demo.status="Stop unconfirmed" end
@@ -2090,10 +2047,15 @@ end
 skin.scan=.25
 end
 if vise.events and vise.events.on then
+pcall(vise.events.on,"fitlab.pad.kind.v1",function(k)
+ if k==0 or k==2 or k==5 or k==6 then controls.sdl=k end
+end)
 pcall(vise.events.on,"fitlab.pause.open.v1",function(value)
  if value==1 and not show and not vice.resumeWait then
   vice.pauseKeyboard=false
   vice.resumeWait=15
+  controls.sdl=nil
+  if controls.mode==0 and vise.events.emit then pcall(vise.events.emit,"fitlab.pad.query.v1",2) end
   vice.resumeAt=nil
  end
 end)
@@ -2122,6 +2084,7 @@ end
 function controls.updateGuide()
 if press(114) then
  controls.mode=(controls.mode+1)%4
+ controls.padPoll=nil
  store.put("guideMode",tostring(controls.mode+1))
  note("Prompts / "..controls.modes[controls.mode+1])
 end
@@ -2132,7 +2095,17 @@ if controls.keyFrame==controls.frame then
 elseif controls.edge or controls.motionFrame==controls.frame or (vice.time>=controls.grace and controls.padFrame==controls.frame) then gamepad=true end
 if controls.mode~=0 then gamepad=controls.mode~=3 end
 if not gamepad then ps=false return end
+if controls.mode==0 and vise.events and vise.events.emit then
+ local now=vice.time
+ if not controls.padPoll or now>=controls.padPoll or ((controls.edge or controls.motionFrame==controls.frame) and now>=controls.fastPoll) then
+  local initial=not controls.padPoll
+  controls.padPoll,controls.fastPoll=now+1,now+.12
+  pcall(vise.events.emit,"fitlab.pad.query.v1",initial and 2 or 1)
+ end
+end
 local family=vise.input.pad_type and vise.input.pad_type() or "none"
+local sdk=controls.mode==0 and controls.sdl
+if sdk==6 then family="dualsense" elseif sdk==5 then family="dualshock" elseif sdk==2 and family=="none" then family="xbox" end
 if family=="none" and controls.mode==0 then gamepad,ps=false,false return end
 if controls.family~=family or not controls.nextName or vice.time>=controls.nextName then
  controls.family,controls.nextName=family,vice.time+2
@@ -2142,7 +2115,7 @@ if controls.family~=family or not controls.nextName or vice.time>=controls.nextN
  controls.ds4=name:find("dualshock",1,true) or name:find("ps4",1,true)
 end
 ps=controls.mode==1 or (controls.mode==0 and (family=="dualsense" or family=="dualshock" or controls.sony~=nil))
-vice.share=family=="dualshock" or controls.ds4
+vice.share=family=="dualshock" or (family~="dualsense" and controls.ds4)
 if not vice.atlas then vice.fetchIcons() end
 end
 controls.guideKeys={37,38,39,40,13,9,27,46,36,112,66,83,65,68,87,84,82,72,76,77,8}
@@ -2181,8 +2154,18 @@ if s then
  n[which]=nil
 end
 end
-local function partnerPed(id)
+local function directPartner(hash)
+if call("PLAYER::_GET_PARTNER_PLAYER_CHARACTER_HASH","->u32")~=hash then return end
+local h=call("PLAYER::_GET_PARTNER_PED","->h")
+if h and vise.native.handle_valid(h) and call("ENTITY::DOES_ENTITY_EXIST","h->b",h)==true then
+ local m=call("ENTITY::GET_ENTITY_MODEL","h->u64",h)
+ if type(m)=="string" then return h,m:upper() end
+end
+end
+local function partnerPed(id,selected)
 local hash=id==1 and 3495461279 or 120274932
+local ok,d,m=pcall(directPartner,hash)
+if ok and d and d~=selected and (not selected or n.saved[id][m]) then return d,m end
 if call("PERSCHAR::_IS_PERSISTENT_CHARACTER_ENTITY_READY","u32->b",hash)~=true then return end
 local pc=call("PERSCHAR::_QUERY_PERSCHAR_INDEX_FROM_HASH","u32->h",hash)
 if not pc or not vise.native.handle_valid(pc) then return end
@@ -2202,7 +2185,7 @@ if n.peer and (n.peer.id~=other or n.peer.p==p) then remove("peer") n.peerWait=n
 n.peerWait=(n.peerWait or 0)-dt
 if n.peerWait>.000001 and n.peerOwner==p then return end
 n.peerOwner,n.peerWait=p,1.25
-local ok,h,m=pcall(partnerPed,other)
+local ok,h,m=pcall(partnerPed,other,p)
 if not ok or not h or h==p or not n.saved[other][m] then remove("peer") return end
 if n.preview and h==n.preview.p then remove("preview") end
 if not n.peer or n.peer.p~=h or n.peer.model~=m then
@@ -2291,17 +2274,24 @@ end
 function n.scan(ctx)
 local n=ctx or n
 n.list,n.selected,n.problem={},1,nil
+n.checkOpen=not ctx and not show
 local api=vise.anim and vise.anim.pose
 if not (api and api.set_many and api.clear) then n.problem="VISE pose controls unavailable" return end
 local used={}
 for i,g in ipairs(vice.npc.groups) do
  local l,r="skel_l_"..g[2],"skel_r_"..g[2]
  local a,b=bone(n.p,l),bone(n.p,r)
- if a and b and a~=b and not used[a] and not used[b] then
+ local paired=a and b and a~=b and not used[a] and not used[b]
+ if not a and not b and (show or n.values[i]~=0) then
+  local ok,accepted=pcall(api.set_many,n.p,{{bone=l,scale=0},{bone=r,scale=0}},{weight=0,ttl=1,additive=true})
+  if ok and accepted==true then paired,a,b=true,l,r end
+ end
+ if paired then
   used[a],used[b]=true,true
   n.list[#n.list+1]={index=i,label=g[1],l=l,r=r}
  end
 end
+if #n.list==6 then n.checkOpen=nil end
 n.rescanAt=nil
 for i,v in ipairs(n.values) do
  if v~=0 then
@@ -2346,7 +2336,7 @@ if n.rebuild then
  for _,r in ipairs(n.list) do
   local v=n.values[r.index]
   if v~=0 then
-  local scale=1+v/100
+  local scale=v/100
   batch[#batch+1]={bone=r.l,scale=scale}
   batch[#batch+1]={bone=r.r,scale=scale}
   end
@@ -2363,9 +2353,9 @@ end
 if not n.batch then return end
 n.delay=n.delay-dt
 if n.delay>.000001 then return end
-local ok,done=pcall(vise.anim.pose.set_many,n.p,n.batch,vice.npc.opts)
+local ok,done,why=pcall(vise.anim.pose.set_many,n.p,n.batch,vice.npc.opts)
 if ok and done then n.delay=.10 n.problem=nil
-else vice.npc.clear(n) n.problem="Pose rejected / press Confirm to retry" end
+else vice.npc.clear(n) n.problem=why=="bone_not_found" and "Bone unavailable / rescan model" or "Pose rejected / press Confirm to retry" end
 end
 function n.openSlots()
 n.slot,n.confirm=1,nil
@@ -2425,6 +2415,7 @@ function n.tick(p,id,model,dt)
 tryOn.timer=math.max(0,tryOn.timer-dt)
 if n.p~=p or n.model~=model or n.id~=id then n.enter(p,id,model) end
 unavailable=false
+if show and n.checkOpen then n.scan() end
 if writeFailed then publish(dt,true,false,true) end
 if n.retry<=0 and n.rescanAt and vice.time>=n.rescanAt then
  n.scan()
@@ -2526,6 +2517,10 @@ if combo or keyboard then
  vice.manage=nil
  show=not show
  if show then vice.hidden=false vice.gesture=nil original=false framed=nil vice.confirm=nil vice.help=false vice.resetUntil=0 vice.padCompare=false vice.lbDown=false vice.lbUsed=false end
+ if show then
+  if combo then controls.padPoll,controls.fastPoll=vice.time+1,vice.time+.12
+  else controls.padPoll,controls.sdl=nil,nil end
+ end
  gamepad=combo and not vice.pauseKeyboard
  vice.pauseKeyboard=false
  failed=false
@@ -2959,7 +2954,7 @@ if vice.help then
 elseif tab==5 and fit.enabled then
  if gamepad then vice.action(47,615,"L3","RECHECK FIT",gold,16,true) else text(47,617,"T  RECHECK FIT",white,15,true) end
 end
-right(454,bottom-19,"1.1 RC4.1",muted,13,true)
+right(454,bottom-19,"SDL LAB",muted,13,true)
 end
 function vice.outfitButtons()
 if gamepad then
@@ -2975,7 +2970,7 @@ local n=vice.npc
 box(24,0,456,590,Theme.background,4,.94)
 box(24,0,456,58,Theme.panel,2)
 text(44,4,"FIT LAB",white,39,true)
-right(456,10,"NPC  /  PREVIEW",gold,19,true)
+right(456,10,"NPC  /  LAB",gold,19,true)
 box(24,56,456,2,Theme.rose)
 if n.slot then
  text(46,79,"NPC PRESETS",white,24,true)
@@ -2998,7 +2993,7 @@ for i,r in ipairs(n.list) do
 end
 if #n.list==0 then text(46,184,"No matching bone pairs detected",muted,19) end
 rule(416)
-text(46,433,store.pending[n.key] and "Save pending" or n.problem or n.compare and "Comparing with native model" or "Bone scale may affect limb length and clothing",gold,16)
+text(46,433,store.pending[n.key] and "Save pending" or n.problem or n.compare and "Comparing with native model" or "Scale depends on model and animation support",gold,16)
 if gamepad then
  footerButton(47,475,"X","Compare")
  footerButton(195,475,"Y","Reset")
@@ -3361,7 +3356,7 @@ fit.enable(false)
 publish(0,true,true)
 end)
 publish(0,true,true)
-log("Fit Lab 1.1.0 RC4.1 ready. Open from Pause or the configured keyboard shortcut.")
+log("Fit Lab SDL Lab ready. Open from Pause or the configured keyboard shortcut.")
 
 
 

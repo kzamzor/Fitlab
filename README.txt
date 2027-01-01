@@ -1,4 +1,4 @@
-Fit Lab 1.1.0 RC4.1 | Windows x64 | Offline story mode
+Fit Lab 1.1.0 RC4.2 | Windows x64 | Offline story mode
 
 REQUIREMENTS
 Install the matching Windows VISE runner with Luau first. Tested with VISE 1.2.5.
@@ -45,6 +45,7 @@ Esc goes back or closes. F1 opens Help. WASD orbits, +/- zooms and R recentres.
 Xbox / PlayStation: D-pad or left stick edits, LB/RB or L1/R1 changes pages.
 Y / Triangle resets a row. LB+Y / L1+Triangle restores the current lead.
 Hold X / Square to compare. LB+RS click / L1+R3 opens Help.
+The menu shows SDL LAB. Auto uses SDL3 when available and falls back to VISE.
 F3 cycles Auto, PlayStation, Xbox and Keyboard labels. Use PlayStation if a
 remapper reports an Xbox controller. The guide preference is saved.
 On Surface, browse and confirm. Cached textures may require an outfit change.
