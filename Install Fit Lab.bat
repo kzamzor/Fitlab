@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Fit Lab 1.1.0 RC4.5
+title Fit Lab 1.1.0 RC4.6
 pushd "%~dp0" || exit /b 1
 set "localRoot=%LOCALAPPDATA%"
 set "result=1"
-echo Fit Lab RC4.5 - Install or update
+echo Fit Lab RC4.6 - Install or update
 echo Close the game first. Extract the entire ZIP before running this file.
 echo Enter the folder that contains vise_core.dll, usually native or bin.
 echo Do not choose plugins or scripts. Leave blank to cancel.
@@ -37,7 +37,7 @@ set /a tries=0
 :choosebackup
 set /a tries+=1
 if !tries! GTR 10 goto fail
-set "backup=!localRoot!\FitLab\Backups\RC4.5-!RANDOM!-!RANDOM!-!RANDOM!"
+set "backup=!localRoot!\FitLab\Backups\RC4.6-!RANDOM!-!RANDOM!-!RANDOM!"
 if exist "!backup!" goto choosebackup
 mkdir "!backup!\Original" || goto fail
 echo Backup: !backup!
@@ -62,7 +62,11 @@ for %%F in (!files!) do (
   "%SystemRoot%\System32\fc.exe" /b "Files\%%F" "!target!\%%F" >nul || goto rollback
  )
 )
-echo Fit Lab RC4.5 installed and verified. Open Fit Lab from Pause.
+for %%F in (!files!) do (
+ if not exist "!target!\%%F" goto rollback
+ if /i not "%%~xF"==".ini" "%SystemRoot%\System32\fc.exe" /b "Files\%%F" "!target!\%%F" >nul || goto rollback
+)
+echo Fit Lab RC4.6 verified all 16 files. Open Fit Lab from Pause.
 set "result=0"
 goto finish
 :rollback

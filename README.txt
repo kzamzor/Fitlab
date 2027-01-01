@@ -1,4 +1,4 @@
-Fit Lab 1.1.0 RC4.5 | Windows x64 | Offline story mode
+Fit Lab 1.1.0 RC4.6 | Windows x64 | Offline story mode
 
 REQUIREMENTS
 Install the matching Windows VISE runner with Luau first. VISE 1.2.6 in-game verification is pending.
@@ -9,9 +9,9 @@ This download does not contain VISE.
 
 FULL OR PATCH
 Use the full ZIP for a new installation, an older version, or missing files.
-The patch updates an existing complete RC3.1 or later Fit Lab preview.
-It replaces CharacterAtelier.asi, FitLabRow.asi and character_atelier.luau.
-The Surface loader, core, default INIs, fonts and icons are unchanged.
+The patch updates or repairs an existing installation.
+Both packages include and verify all 16 runtime files.
+Existing INIs and saved profiles are preserved.
 
 INSTALL
 1. Close the game. Extract the entire ZIP into its own folder outside the game.

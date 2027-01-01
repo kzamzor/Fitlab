@@ -173,11 +173,12 @@ for id,set in ipairs({
 {{"BBL",34,26,18,6,6,2,0,-12,-4,0,0,0},{"Slim Pear",16,18,12,4,-18,-4,2,-10,-6,-6,-4,-4},{"Athletic Curves",20,12,24,16,8,0,4,-6,-6,6,6,4},{"Hourglass",18,16,12,4,32,12,4,-16,-6,2,2,0},{"Full Figure",16,16,18,10,24,4,-6,8,10,2,6,4}},
 {{"Distance Runner",-4,-4,2,10,-6,-10,8,-8,-10,-4,-6,-4},{"Swimmer Build",4,-2,6,8,16,-6,10,-8,-8,18,8,6},{"Rugby Build",16,10,22,16,20,10,0,10,6,18,12,10},{"V Taper",6,-4,10,6,22,-4,12,-12,-8,22,12,8},{"Stocky Build",12,12,18,12,10,16,-4,16,20,12,12,10}}
 }) do for i,b in ipairs(set) do profiles[id].builds[19+i]=b end end
-controls.order(profiles[1].builds,{18,14,2,21,1,3,4,11,22,5,10,23,6,9,20,13,8,12,17,24,7,15,16,19})
-controls.order(profiles[2].builds,{18,14,2,3,20,1,4,21,5,6,23,7,8,22,17,13,11,9,24,10,12,15,16,19})
-controls.order(profiles[1].busts,{20,21,18,6,9,1,2,7,8,10,3,12,11,13,4,14,22,15,5,19,23,16,17,24,25})
-controls.order(profiles[2].busts,{9,1,2,3,4,5,6,7,8,10})
-controls.order(mixes,{16,12,11,2,1,3,4,5,6,8,9,15,13,7,14,10,17})
+-- Display order only. Keep stored IDs stable. Shape weighs glutes, hips, waist and abdomen most.
+controls.order(profiles[1].builds,{18,14,2,1,21,3,4,23,22,20,6,11,10,5,24,9,8,13,7,12,15,17,16,19})
+controls.order(profiles[2].builds,{18,14,2,20,3,1,21,4,23,6,5,7,11,8,22,24,17,10,15,9,13,12,16,19})
+controls.order(profiles[1].busts,{18,19,24,6,9,1,2,7,8,10,3,12,11,13,4,14,20,15,5,25,21,16,17,22,23})
+controls.order(profiles[2].busts,{9,2,1,3,4,7,5,6,8,10})
+controls.order(mixes,{16,12,11,2,1,4,3,13,6,8,5,9,7,15,14,10,17})
 local function physique(id,index)
 local q={}
 for i=1,17 do q[i]=i==1 and index or mixes[index][i] or 0 end
@@ -453,6 +454,10 @@ local function stopCamera()
 if not camera and not rendering then return end
 pendingStop = true
 if not vise.native.available() then return end
+if rendering and camera then
+local ok,active=pcall(call,"CAMERA::IS_CAM_RENDERING","i32->b",camera)
+if ok and active==false then rendering=nil end
+end
 if rendering then
 if not pcall(call,"CAMERA::RENDER_SCRIPT_CAMS",renderSig,false,false,0,true,false,0) then return end
 rendering = nil
@@ -539,24 +544,19 @@ local hash=vise.joaat("INPUT_"..name)
 menuActions[#menuActions+1]=hash
 inputs.secondary[#inputs.secondary+1]=hash
 end
--- Keep all menu, interaction and wheel guards on both input groups.
--- Only skip locomotion and combat when the player lock is confirmed.
+-- Frame-scoped guards only. Never change persistent player control state.
 do
-local skip={}
-for name in string.gmatch("ATTACK ATTACK2 AIM MELEE_ATTACK JUMP RELOAD MOVE_LR MOVE_UD LOOK_LR LOOK_UD MOVE_UP_ONLY MOVE_DOWN_ONLY MOVE_LEFT_ONLY MOVE_RIGHT_ONLY DUCK COVER","%S+") do
-skip[inputs[name]]=true
+local function unique(list)
+local out,seen={},{}
+for _,h in ipairs(list) do
+if not seen[h] then seen[h]=true out[#out+1]=h end
 end
-for _,h in ipairs({0xD9D0E1C0,0x8FFC75D6,0x07CE1E61,0xF84FA74F,0xB2F377E8,0xE30CD707,0xDE794E3E,0xDB096B85,0x06052D11,0xCEE12B50,0xF8982F00,0xF63A17F9,0x26A18F47,0x09A92B8B,0x4D8FB4C1,0xFDA83190}) do skip[h]=true end
-local all,locked,seen={},{},{}
-for _,h in ipairs(inputs.secondary) do skip[h]=nil end
-for _,h in ipairs(menuActions) do
-if not seen[h] then
-seen[h]=true
-all[#all+1]=h
-if not skip[h] then locked[#locked+1]=h end
+return out
 end
+for _,h in ipairs({0x4CF871D0,0x0F39B3D4,0x972F8D1E,0xE8342FF2,0x580C4473,0xAC4BD4F1}) do
+inputs.secondary[#inputs.secondary+1]=h
 end
-menuActions,inputs.lockedActions=all,locked
+menuActions,inputs.secondary=unique(menuActions),unique(inputs.secondary)
 end
 local blockWarning=false
 function inputs.guard(actions)
@@ -567,24 +567,9 @@ for i=1,#actions do
 call("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,actions[i],true)
 end
 end
-function controls.unlock()
-if controls.locked and vise.native.available() then
-local ok=pcall(call,"PLAYER::SET_PLAYER_CONTROL","i32,b,i32->",0,true,0)
-if ok then controls.locked=nil end
-end
-end
-local function guardMenu(npcEditor)
+local function guardMenu()
 if not show then return end
-if not controls.locked and (npcEditor or controls.key(40) or controls.key(38) or controls.key(37) or controls.key(39) or controls.key(9) or controls.key(13) or controls.key(46) or not gamepad) then
-local ok,on=pcall(call,"PLAYER::IS_PLAYER_CONTROL_ON","i32->b",0)
-if ok and on==true then controls.locked=pcall(call,"PLAYER::SET_PLAYER_CONTROL","i32,b,i32->",0,false,0) end
-end
 local actions=menuActions
-if controls.locked then
-local ok,on=pcall(call,"PLAYER::IS_PLAYER_CONTROL_ON","i32->b",0)
-if ok and on==false then actions=inputs.lockedActions
-elseif ok and on==true then controls.locked=nil end
-end
 if not blockWarning and pcall(inputs.guard,actions) then return end
 for _,hash in ipairs(inputs.secondary) do
 pcall(call,"PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",2,hash,true)
@@ -662,7 +647,7 @@ local c = call("CAMERA::CREATE_CAMERA_WITH_PARAMS","u32,v3,v3,f32,b,i32->i32",
 vise.joaat("DEFAULT_SCRIPTED_CAMERA"),cx,cy,cz,0,0,yaw,39,false,2)
 if not c or c==0 or c==-1 then error("Camera creation failed") end
 camera=c
-camState={}
+camState={npc=camState.npc,dance=camState.dance}
 call("CAMERA::SET_CAM_ACTIVE","i32,b->",c,true)
 rendering=true
 call("CAMERA::RENDER_SCRIPT_CAMS",renderSig,true,true,180,true,false,0)
@@ -1474,7 +1459,7 @@ for j,m in ipairs(mix) do
 local name=profiles[id].builds[j+19][1]
 list[10+j]={name,name,mixes[m][1]}
 end
-controls.order(list,id==1 and {9,2,3,12,1,4,13,14,11,5,15,6,7,8,10} or {9,2,3,11,1,12,4,14,5,13,6,15,7,8,10})
+controls.order(list,id==1 and {9,3,2,12,1,4,14,11,13,5,6,15,7,8,10} or {9,3,2,11,1,12,14,4,5,13,15,6,7,8,10})
 local ok,raw=pcall(vise.storage.get,"fullBody"..id)
 local i=ok and tonumber(raw)
 if i and list[i] then profiles[id].fullBody=i end
@@ -2604,7 +2589,7 @@ if not show then n.slot,n.confirm,vice.manage,n.prevLB=nil,nil,nil,false end
 local compare=show and not n.slot and (controls.held("X") or key(66)==1)
 if n.compare~=compare then n.compare=compare n.rebuild=true end
 if show then
-guardMenu(true)
+guardMenu()
 local lb=controls.held("LB")
 local back=n.prevLB and not lb and not n.usedLB
 if lb and not n.prevLB then n.usedLB=false end
@@ -2843,7 +2828,11 @@ end
 end
 vise.on_tick(function(dt)
 local ok,reason=pcall(tick,dt)
-if not ok or not show or unavailable then controls.unlock() end
+if not ok then
+show=false
+demo.stop()
+stopCamera()
+end
 if not ok then error(reason) end
 end)
 local function bind(x,s,k)
@@ -3545,7 +3534,8 @@ vice.drawHint(tab)
 drawFooter(tab,order,index,bottom)
 end)
 vise.on_unload(function()
-controls.unlock()
+show=false
+stopCamera()
 vice.npc.leave()
 vice.npc.partner(nil)
 skin.closing=true
