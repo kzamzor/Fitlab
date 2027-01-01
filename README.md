@@ -1,7 +1,8 @@
 # Fitlab
-https://github.com/kzamzor/Fitlab/blob/56d74a45747625a600b944c0198cefeaac74934005ff41fc5e6473172de16c3c/banner3.jpeg
 Fit Lab Studio
 FIT LAB — Advanced Character Customization
+
+![image alt](https://github.com/kzamzor/Fitlab/blob/56d74a45747625a600b944c0198cefeaac74934005ff41fc5e6473172de16c3c/banner3.jpeg)
 
 Take full control of Lucia and Jason’s appearance with Fit Lab, an advanced, real-time body customization mod designed to blend seamlessly into the game.
 
