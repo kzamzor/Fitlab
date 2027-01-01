@@ -1,80 +1,63 @@
-FIT LAB  |  1.1.0 RC3.1
-Windows x64  /  Offline story mode  /  Release candidate
-
-QUICK START
-1. Extract the entire ZIP into its own folder outside your game. Close the game.
-2. Run "Install Fit Lab.bat". Choose Browse, Detect builds, or Paste path.
-3. Pick the game folder, not plugins or scripts. The installer checks the folder
-   itself, native and bin. If it finds several VISE builds, select one by number.
-4. Check the two destination paths and press Y. Run setup again for another build.
-5. Start the game. Choose Fit Lab in Pause or press Ctrl + Shift + K by default.
-
-INPUT GUIDE
-The menu follows your most recent input. VISE identifies the controller family.
-DualSense uses Create and DualShock uses Share. A controller translated to
-Xbox by Windows or remapping software may show Xbox prompts.
-
-Action                  PlayStation        Xbox              Keyboard
-Open                    Pause > Fit Lab   Pause > Fit Lab   Ctrl + Shift + K
-Previous / next page    L1 / R1            LB / RB           Shift+Tab / Tab
-Select or adjust        D-pad / left stick D-pad / left stick Arrows
-Confirm action          Cross              A                 Enter
-Compare native body     Hold Square        Hold X            B toggles
-Reset row               Triangle           Y                 Delete
-Native body reset       L1 + Triangle      LB + Y            Home twice
-Orbit / zoom            Right stick, L2/R2 Right stick, LT/RT WASD, +/-
-Centre                  R3                 RS click          R
-Help                    L1 + R3            LB + RS click     F1
-Back or close           Circle             B                 Esc
-
-Use Compare outside Help. Hold the button while looking at the native body,
-then release to return to the edited shape. Keyboard users press B again.
-Compare does not force a wardrobe texture refresh. A cached skin may remain
-visible. In Help, Square or X loads saved slot 1 instead.
+Fit Lab 1.1.0 RC4 | Windows x64 | Offline story mode
 
 REQUIREMENTS
-Use a compatible offline Windows build with VISE and its Luau plugin enabled.
-Tested baseline: VISE 1.2.5. Official Windows release and installation instructions:
+Install the matching Windows VISE runner with Luau first. Tested with VISE 1.2.5.
 https://github.com/letilav0/VISE/releases/latest
+Use the standard plugins and scripts folders. Do not run a second body or
+Surface provider such as Modmee alongside Fit Lab. Wardrobe Studio is optional.
+This download does not contain VISE.
 
-Look for vise_core.dll and the VISE xinput1_4.dll beside the game executable,
-plus plugins\vise-luau.asi. A matching VISE installation is required in each build.
-An unknown version warning means setup cannot verify compatibility. Verify the
-bundle before choosing Y. File checks cannot prove a plugin loads in game.
-Disable standalone Modmee or legacy body providers before using Fit Lab.
-No VISE download, driver, launcher change, or Wardrobe Studio install is performed.
-The standard scripts and plugins directories are required.
+FULL OR PATCH
+Use the full ZIP for a new installation, an older version, or missing files.
+The patch updates an existing complete RC3.1 or later Fit Lab preview.
+It replaces CharacterAtelier.asi, FitLabRow.asi and character_atelier.luau.
+The Surface loader, core, default INIs, fonts and icons are unchanged.
 
-IF SETUP DOES NOT RUN
-The installer uses Windows PowerShell 5.1 and does not change security policies.
-If Windows blocks it, use manual installation. With the game closed, verify
-the dependencies above and back up your existing Fit Lab files. Merge only
-Files\plugins and Files\scripts into the corresponding folders beside the
-game executable. Keep your customized INIs. Never copy the source ZIP into
-the game. See FILE-GUIDE.txt for details.
+INSTALL
+1. Close the game. Extract the entire ZIP into its own folder outside the game.
+2. Locate the exact folder containing vise_core.dll, xinput1_4.dll and plugins.
+   On Tequila this is typically the native folder. On other builds it may be bin.
+3. Run Install Fit Lab.bat (full) or Update Fit Lab.bat (patch).
+   Paste that folder path, press Enter, verify the destination and type Y.
+   There is no automatic search, PowerShell installer or setup executable.
+   The batch file is unsigned. It checks component presence, not VISE versions.
+4. Launch the game and choose Fit Lab from Pause. Default shortcut Ctrl+Shift+K.
 
-UPDATES AND RECOVERY
-Setup verifies the package, skips matching files, keeps existing INIs and
-does not touch your profile. Before replacing files, it saves their originals
-under %LOCALAPPDATA%\FitLab\Backups in a separate timestamped folder.
-Build.txt identifies the target. For a manual rollback, close the game, remove
-only the new files named in New-files.txt and copy the matching originals
-from Original into the build. Ignore .swap files. A clean install has no originals.
-If installation fails, setup attempts to roll back file changes automatically.
+MANUAL COPY
+If you prefer manual setup, back up your existing Fit Lab files first.
+Open Files and copy the plugins and scripts folders into the folder from
+step 2. Merge the folders. Do not replace entire directories or copy Files
+as a subfolder. Keep your customized INIs. Never remove scripts\.data.
+See Manifest.sha256 for the exact runtime file list. Do not copy the source ZIP.
 
-UNINSTALL
-Select native body on both characters, then exit the game. Restore the backup
-as above, or remove only the mod files in Files\FILES.txt if installed manually.
-Keep your profile if you may reinstall. Do not remove shared VISE components.
+RECOVERY
+The batch script saves replaced files under %LOCALAPPDATA%\FitLab\Backups.
+With the game closed, use Build.txt to confirm the target, merge Original
+back into that folder, then remove only additions listed in New-files.txt.
+To uninstall, first reset both leads and any edited NPC models. Close the
+game, back up profiles, then remove only Fit Lab files listed in the full
+manifest. Leave VISE and other mods intact.
 
-This is a test candidate. See Release-notes.txt for limitations and credits.
-The matching source and licenses are included. Distribution clearance is pending.
+CONTROLS
+Keyboard: arrows select and edit, Tab / Shift+Tab switch pages, Enter confirms,
+Delete resets a row, Home twice restores native body, B toggles Compare.
+Esc goes back or closes. F1 opens Help. WASD orbits, +/- zooms and R recentres.
+Xbox / PlayStation: D-pad or left stick edits, LB/RB or L1/R1 changes pages.
+Y / Triangle resets a row. LB+Y / L1+Triangle restores the current lead.
+Hold X / Square to compare. LB+RS click / L1+R3 opens Help.
+F3 cycles Auto, PlayStation, Xbox and Keyboard labels. Use PlayStation if a
+remapper reports an Xbox controller. The guide preference is saved.
+On Surface, browse and confirm. Cached textures may require an outfit change.
 
-RC3 adds automatic controller and keyboard prompts and Compare cleanup on Help. Native components remain unchanged.
-
-RC3.1 | Help and map input patch
-With Fit Lab open, hold LB and click the right stick on Xbox, or hold L1 and
-press R3 on PlayStation. Press the same combo again to return, or use B / Circle.
-On keyboard press F1. The original View, Create and Share shortcuts remain
-available. If your launcher handles these separately, use the stick combo.
-The patch suppresses native pause and map actions only inside the editor.
+PRESETS AND NPCs
+In Slots, click LS/L3 or press S to save. A/Cross/Enter loads. D-pad Right
+or M opens Rename, Show share code and Import. Copy with Ctrl+C, paste with
+Ctrl+V or click LS/L3 in those screens. Y/Triangle/Enter validates. Review
+and confirm before replacing a slot. Load explicitly to apply. Names stay local.
+F1L and F1J codes are for Lucia and Jason. F1N codes require the same NPC model.
+An NPC replacement may open the model sliders automatically. F2 toggles NPC
+editing for the current model, including swaps that retain a story model ID.
+Use RB/R1/Tab for NPC slots. A/Cross/Enter rescans detected bone pairs.
+Settings are per lead and model, not per outfit. A model swap tool is not included.
+Return to the same replacement model after reload. The game must expose a
+compatible rig and model ID. Preview and partner detection are experimental.

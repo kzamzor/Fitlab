@@ -4,19 +4,20 @@ FIT LAB — Advanced Character Customization
 
 ![image alt](https://github.com/kzamzor/Fitlab/blob/56d74a45747625a600b944c0198cefeaac74934005ff41fc5e6473172de16c3c/banner3.jpeg)
 
-## Fit Lab 1.1.0 RC3.1
+## Fit Lab 1.1.0 RC4
 
-**[Download the full installer](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Installer.zip)** for new installs and upgrades from previous versions.
+**[Download the full ZIP](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Installer.zip)** for a new installation or any upgrade. **[Download the patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Patch.zip)** for a complete RC3.1 or later preview installation.
 
-Close the game, extract the entire ZIP and run **Install Fit Lab.bat**. Choose the same game folder as before. Setup backs up replaced files and keeps profiles and custom settings.
+Install the [VISE Windows runner with Luau](https://github.com/letilav0/VISE/releases/latest) first. Fit Lab was tested against VISE 1.2.5. Close the game and extract the entire ZIP.
 
-Already on RC3? You can also use the [smaller RC3 to RC3.1 patch](https://raw.githubusercontent.com/kzamzor/Fitlab/main/downloads/Fit-Lab-Latest-Patch.zip).
+- **Manual copy** — Merge `Files/plugins` and `Files/scripts` into the folder containing `vise_core.dll`. Preserve existing custom INIs. Back up files first.
+- **Optional batch setup** — Run `Install Fit Lab.bat` or `Update Fit Lab.bat`, paste that same exact folder and press Y. Setup backs up replaced files and keeps existing INIs. No automatic search, installer EXE or PowerShell required. The batch files are unsigned.
 
-Extract the patch and run **Update Fit Lab.bat**. Choose a detected installation, browse with **B**, or paste a game or scripts folder with **P**. Confirm with **Y**. Only the RC3 menu script is backed up and replaced.
+**RC4 hotfix** — Reordered presets without changing saved IDs, updated keyboard input handling and device prompts, and added inactive character recovery on reload. NPC support and wardrobe mirroring are experimental. Use F2 for NPC editing when a swap retains the story model. F3 cycles prompt styles if a controller is identified incorrectly.
 
-This update includes automatic input prompts and a fix for Help opening the map. With Fit Lab open, use **LB + RS click**, **L1 + R3** or **F1** for Help.
+**Preset sharing** — Open Slots, press D-pad Right or M and choose Rename, Show share code or Import. NPC slots are under RB / R1 / Tab. Copy or paste with LS / L3 or Ctrl+C / Ctrl+V. Codes beginning with F1N require the same replacement model.
 
-[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt)
+[Installation and controls](README.txt) · [Release notes](Release-notes.txt) · [Checksums](downloads/SHA256SUMS.txt) · [RC4 source](FitLab-1.1.0-rc4-source.zip)
 
 Take full control of Lucia and Jason’s appearance with Fit Lab, an advanced, real-time body customization mod designed to blend seamlessly into the game.
 

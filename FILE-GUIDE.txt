@@ -1,7 +1,7 @@
 FIT LAB  |  FILE GUIDE
 
-Open "Install Fit Lab.bat" to install. It starts FitLab-Setup.ps1 and checks
-Manifest.sha256. The only installed files are listed in Files\FILES.txt.
+Run Install Fit Lab.bat and paste the folder containing vise_core.dll.
+Files\FILES.txt lists the runtime files.
 
 MENU AND BODY
 scripts\character_atelier.luau        Fit Lab menu, controls, camera and profiles
